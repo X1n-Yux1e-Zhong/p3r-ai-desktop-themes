@@ -1,0 +1,37 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+
+# Node & caches
+node_modules/
+.cache/
+
+# Media assets (copyrighted / large local files — users supply their own)
+*.webm
+*.mp4
+*.mkv
+*.mov
+*.avi
+media-server/videos/*
+!media-server/videos/.gitkeep
+
+# Codex runtime profile & login state (NEVER commit!)
+codex/.runtime/
+**/.runtime/
+**/electron-profile/
+
+# Claude Desktop binaries, backups & machine-specific logs (NEVER commit!)
+claude-desktop/backup-official/
+claude-desktop/backup-current/
+claude-desktop/out/
+claude-desktop/dist/
+claude-desktop/install.log
+claude-desktop/known-p3r.txt
+*.asar
+*.exe
+*.dll
+*.log

@@ -1,0 +1,62 @@
+# P3R Reload Signature — AI Desktop Theme Suite
+
+一套面向 Windows 11 的 **Persona 3 Reload (P3R) Reload Signature** 三端统一动态皮肤套件，覆盖以下三个桌面 AI 客户端：
+
+1. **Google Antigravity**（`antigravity/`）— 基于 [`chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) 自定义预设
+2. **Codex Desktop**（`codex/`）— Windows Store 版非侵入式运行时皮肤
+3. **Claude Desktop**（`claude-desktop/`）— 本地补丁构建与一键安装/回滚方案
+
+三端共用同一套本地 4K60 动态壁纸服务（`media-server/`，监听 `http://127.0.0.1:47319`），并统一配备深海蓝毛玻璃卡片、白色斜切高亮侧边栏、可拖拽月相 HUD、可拖拽月光馆纯矢量校徽与 `TACTICS` 实时控制面板。
+
+> **免责与版权声明**：本项目为非商用粉丝二创 UI 皮肤，与 ATLUS / SEGA、Google、OpenAI、Anthropic 均无官方关联。仓库**不包含**任何客户端安装包、二进制文件或受版权保护的视频素材；修改桌面客户端存在随官方更新失效的风险，请务必保留备份并自行承担使用风险。
+
+---
+
+## 目录结构
+
+```text
+p3r-ai-desktop-themes/
+├── README.md                 # 本说明文档
+├── LICENSE                   # MIT 协议与粉丝二创声明
+├── .gitignore                # 屏蔽登录态、客户端二进制、视频素材与日志
+├── media-server/             # 公共本地 4K60 动态壁纸服务（三端共享）
+├── antigravity/              # Google Antigravity 主题预设与安装/还原脚本
+├── codex/                    # Codex Desktop 非侵入式运行时皮肤与自测套件
+└── claude-desktop/           # Claude Desktop 自动备份/补丁构建与安装/还原脚本
+```
+
+---
+
+## 环境要求
+
+- **操作系统**：Windows 11（x64）
+- **运行环境**：Node.js `>= 22.0.0`（可从 [nodejs.org](https://nodejs.org/) 安装）
+- **视频素材**（可选，用于动态背景）：用户自备 `p3_intro.webm` 与 `p3_loop.webm`（推荐 VP9/WebM、无音轨、1080p/4K 60fps），放入 `media-server/videos/`
+
+---
+
+## 快速开始
+
+### 第 1 步：准备视频并启动公共壁纸服务
+
+1. 将自备的动态背景视频放入 `media-server/videos/`，命名为：
+   - `p3_intro.webm`（入场落水过渡段）
+   - `p3_loop.webm`（水下无缝循环段）
+2. 双击运行 `media-server/Start-MediaServer.cmd`（或用 PowerShell 注册开机静默自启，见 [`media-server/README.md`](media-server/README.md)）。
+3. 浏览器访问 `http://127.0.0.1:47319/health`，返回 `{"ok":true}` 即就绪。
+
+### 第 2 步：按需安装各客户端皮肤
+
+| 客户端 | 目录 | 安装说明 | 还原/卸载 |
+| :--- | :--- | :--- | :--- |
+| **Google Antigravity** | [`antigravity/`](antigravity/README.md) | 先装前置框架 `chuanban-antigravity-theme-patch`，再运行 `Install-Antigravity-P3R.ps1` | 运行 `Install-Antigravity-P3R.ps1 -Restore` |
+| **Codex Desktop** | [`codex/`](codex/README.md) | 双击 `codex/Start-P3R.cmd`（无需管理员权限，不改官方文件） | 双击 `codex/Restore-Codex.cmd` |
+| **Claude Desktop** | [`claude-desktop/`](claude-desktop/README.md) | 关闭 CC 后以管理员身份运行 `claude-desktop/setup-p3r.ps1` | 双击 `claude-desktop/restore-official.bat` |
+
+---
+
+## 致谢与说明
+
+- Antigravity 皮肤运行于开源项目 [`Anarcadia/chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) 之上，感谢原作者提供的插件化热重载底座。
+- Codex 模块的第三方改编声明见 [`codex/THIRD-PARTY-NOTICES.md`](codex/THIRD-PARTY-NOTICES.md)。
+- 本套三端皮肤由作者主导审美设计与验收，借助 Antigravity、Codex、Claude 协作开发并开源分享。
