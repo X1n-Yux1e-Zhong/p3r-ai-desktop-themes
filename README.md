@@ -44,6 +44,7 @@ p3r-ai-desktop-themes/
 
 - **操作系统**：Windows 11（x64）
 - **运行环境**：Node.js `>= 22.0.0`（可从 [nodejs.org](https://nodejs.org/) 安装）
+- **外观模式（重要）**：**三个客户端（Antigravity / Codex Desktop / Claude Desktop）请全部切换为深色模式（Dark Mode）**，否则浅色配色会与深海蓝毛玻璃和动态壁纸冲突
 - **视频素材**：仓库已内置 4K60 双段动态背景（`media-server/videos/p3_intro.webm` 与 `p3_loop.webm`），开箱即用，也可自行替换为其他 VP9 WebM 视频。
 
 ---

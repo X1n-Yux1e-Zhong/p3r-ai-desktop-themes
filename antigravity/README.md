@@ -6,7 +6,7 @@
 
 ## 前置条件
 
-1. 已按 [`chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) 说明安装好底座补丁（`%USERPROFILE%\.gemini\antigravity\theme-patch` 存在且正常运行）。
+1. 已按 [`chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) 说明安装好底座补丁（`%USERPROFILE%\.gemini\antigravity\theme-patch` 存在且正常运行），并**在 Antigravity 外观设置中切换为深色模式（Dark Mode）**。
 2. 已按 [`../media-server/README.md`](../media-server/README.md) 启动本地壁纸服务（`http://127.0.0.1:47319/health` 返回 `{"ok":true,...}`）。
 
 ## 安装与启用

@@ -12,7 +12,7 @@ Cobalt-blue frosted-glass sidebar, glassmorphism assistant cards, skewed input b
 | Item | Minimum |
 |---|---|
 | OS | Windows 11 (AppxPackage auto-detection requires Win 10 1809+) |
-| Claude Desktop | Any current release from the Microsoft Store |
+| Claude Desktop | Any current release from the Microsoft Store (**Dark Mode required**) |
 | Node.js | 22 or later (LTS recommended) |
 | Shell | PowerShell 5.1 or PowerShell 7+ |
 | Privileges | **Administrator** (files live under `Program Files\WindowsApps`) |

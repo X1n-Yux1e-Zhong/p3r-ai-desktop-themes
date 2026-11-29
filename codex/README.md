@@ -6,7 +6,7 @@
 
 ## 环境要求
 
-- Windows 11 和通过 Microsoft Store 安装的 Codex Desktop。
+- Windows 11 和通过 Microsoft Store 安装的 Codex Desktop（**请在 Codex 设置中切换为深色模式 / Dark Mode**）。
 - Node.js 22 或更高版本，且 `node.exe` 在 `PATH` 中。无需安装 npm 依赖。
 - 启用主题前，先双击 `../media-server/Start-MediaServer.cmd` 启动公共媒体服务。使用自备视频时，按[媒体服务说明](../media-server/README.md)准备文件。
 
