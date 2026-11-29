@@ -12,6 +12,19 @@
 
 ---
 
+## 实机效果预览
+
+### Google Antigravity
+![Antigravity P3R Reload Signature](docs/previews/preview-antigravity.jpg)
+
+### Claude Desktop
+![Claude Desktop P3R Reload Signature](docs/previews/preview-claude.jpg)
+
+### Codex Desktop
+![Codex Desktop P3R Reload Signature](docs/previews/preview-codex.jpg)
+
+---
+
 ## 目录结构
 
 ```text

@@ -2,6 +2,8 @@
 
 面向 Google Antigravity 的 P3R Reload Signature 主题预设（`presets/p3r.css` + `presets/p3r.js`），基于开源补丁框架 [`chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) 的热重载用户层运行，不修改客户端安装包。
 
+![Antigravity P3R Reload Signature](../docs/previews/preview-antigravity.jpg)
+
 ## 前置条件
 
 1. 已按 [`chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) 说明安装好底座补丁（`%USERPROFILE%\.gemini\antigravity\theme-patch` 存在且正常运行）。

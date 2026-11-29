@@ -2,6 +2,8 @@
 
 适用于 Microsoft Store 版 Codex Desktop 的 Windows 主题。它提供动态壁纸、深蓝毛玻璃、月相和生成状态 HUD，以及可拖拽的 TACTICS 控制面板。
 
+![Codex Desktop P3R Reload Signature](../docs/previews/preview-codex.jpg)
+
 ## 环境要求
 
 - Windows 11 和通过 Microsoft Store 安装的 Codex Desktop。

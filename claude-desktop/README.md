@@ -3,6 +3,8 @@
 A Persona 3 Reload–inspired skin for Claude Desktop on Windows 11.
 Cobalt-blue frosted-glass sidebar, glassmorphism assistant cards, skewed input box, moon HUD, tactics panel, and a 4K60 video wallpaper.
 
+![Claude Desktop P3R Reload Signature](../docs/previews/preview-claude.jpg)
+
 ---
 
 ## Requirements
