@@ -8,7 +8,7 @@
 
 三端共用同一套本地 4K60 动态壁纸服务（`media-server/`，监听 `http://127.0.0.1:47319`），并统一配备深海蓝毛玻璃卡片、白色斜切高亮侧边栏、可拖拽月相 HUD、可拖拽月光馆纯矢量校徽与 `TACTICS` 实时控制面板。
 
-> **免责与版权声明**：本项目为非商用粉丝二创 UI 皮肤，与 ATLUS / SEGA、Google、OpenAI、Anthropic 均无官方关联。仓库**不包含**任何客户端安装包、二进制文件或受版权保护的视频素材；修改桌面客户端存在随官方更新失效的风险，请务必保留备份并自行承担使用风险。
+> **免责与版权声明**：本项目为非商用粉丝二创 UI 皮肤，与 ATLUS / SEGA、Google、OpenAI、Anthropic 均无官方关联。仓库**不包含**任何客户端安装包或官方二进制文件；随附的背景素材仅用于非商用个人桌面美化，版权归 ATLUS / SEGA 所有（如有版权方要求将立即下架）。修改桌面客户端存在随官方更新失效的风险，请务必保留备份并自行承担使用风险。
 
 ---
 
@@ -44,19 +44,16 @@ p3r-ai-desktop-themes/
 
 - **操作系统**：Windows 11（x64）
 - **运行环境**：Node.js `>= 22.0.0`（可从 [nodejs.org](https://nodejs.org/) 安装）
-- **视频素材**（可选，用于动态背景）：用户自备 `p3_intro.webm` 与 `p3_loop.webm`（推荐 VP9/WebM、无音轨、1080p/4K 60fps），放入 `media-server/videos/`
+- **视频素材**：仓库已内置 4K60 双段动态背景（`media-server/videos/p3_intro.webm` 与 `p3_loop.webm`），开箱即用，也可自行替换为其他 VP9 WebM 视频。
 
 ---
 
 ## 快速开始
 
-### 第 1 步：准备视频并启动公共壁纸服务
+### 第 1 步：启动公共壁纸服务
 
-1. 将自备的动态背景视频放入 `media-server/videos/`，命名为：
-   - `p3_intro.webm`（入场落水过渡段）
-   - `p3_loop.webm`（水下无缝循环段）
-2. 双击运行 `media-server/Start-MediaServer.cmd`（或用 PowerShell 注册开机静默自启，见 [`media-server/README.md`](media-server/README.md)）。
-3. 浏览器访问 `http://127.0.0.1:47319/health`，返回 `{"ok":true}` 即就绪。
+1. 双击运行 `media-server/Start-MediaServer.cmd`（或用 PowerShell 注册开机静默自启，见 [`media-server/README.md`](media-server/README.md)）。
+2. 浏览器访问 `http://127.0.0.1:47319/health`，返回 `{"ok":true,"introReady":true,"loopReady":true}` 即就绪。
 
 ### 第 2 步：按需安装各客户端皮肤
 

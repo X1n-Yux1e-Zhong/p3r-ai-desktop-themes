@@ -10,14 +10,11 @@ desktop.ini
 node_modules/
 .cache/
 
-# Media assets (copyrighted / large local files — users supply their own)
-*.webm
+# Large scratch videos outside bundled media-server/videos/
 *.mp4
 *.mkv
 *.mov
 *.avi
-media-server/videos/*
-!media-server/videos/.gitkeep
 
 # Codex runtime profile & login state (NEVER commit!)
 codex/.runtime/

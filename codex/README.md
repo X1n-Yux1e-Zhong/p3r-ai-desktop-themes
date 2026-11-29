@@ -24,13 +24,13 @@
 
 视频只从 `http://127.0.0.1:47319` 读取。媒体服务的 `/health` 返回 `introReady` 和 `loopReady`，可用来确认自备视频是否就绪。
 
-遇到视频不可用时，主题可以使用三张自备的 WebP 降级。文件名为 `shenti_1080p.webp`、`lingdai.webp` 和 `yanjing.webp`，默认从本目录的 `assets/` 读取。也可以在启动时指定素材目录。
+遇到视频不可用时，主题会自动使用本目录 `assets/` 中已内置的三张静态降级素材（`shenti_1080p.webp`、`lingdai.webp`、`yanjing.webp`）。也可以在启动时通过参数指定自定义素材目录。
 
 ```powershell
 powershell.exe -NoProfile -File .\P3R.ps1 -Action Start -AssetsDirectory '你的素材目录'
 ```
 
-静态文件缺失或不齐时，主题继续使用内置深蓝样式。下载包只提供源码和测试。
+静态文件缺失或不齐时，主题会自动回退到内置深蓝样式。
 
 ## 自测
 
