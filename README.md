@@ -1,5 +1,7 @@
 # P3R Reload Signature — AI Desktop Theme Suite
 
+[![Bilibili 演示视频](https://img.shields.io/badge/Bilibili-%E5%AE%9E%E6%9C%BA%E6%BC%94%E7%A4%BA%E8%A7%86%E9%A2%91-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white)](https://www.bilibili.com/video/BV15F1QzPErw/)
+
 一套面向 Windows 11 的 **Persona 3 Reload (P3R) Reload Signature** 三端统一动态皮肤套件，覆盖以下三个桌面 AI 客户端：
 
 1. **Google Antigravity**（`antigravity/`）— 基于 [`chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) 自定义预设
@@ -13,6 +15,10 @@
 ---
 
 ## 实机效果预览
+
+### 完整动态演示视频（Bilibili）
+
+> 🎬 **4K60 动态背景与三端实机效果**：点击前往 B 站观看 👉 [P3R 风格 AI Harness 主题：支持 Claude Desktop / Codex / Antigravity（4K60动态背景）](https://www.bilibili.com/video/BV15F1QzPErw/)
 
 ### Google Antigravity
 ![Antigravity P3R Reload Signature](docs/previews/preview-antigravity.jpg)
