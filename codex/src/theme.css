@@ -358,6 +358,70 @@ html[data-codex-p3r="__P3R_TOKEN__"] [data-codex-composer-root] [data-composer-s
   filter: drop-shadow(0 0 14px rgb(60 242 255 / 0.45));
 }
 
+/* Home paints its native surface on the body and overlaps the utility rail. */
+html[data-codex-p3r="__P3R_TOKEN__"] [data-codex-composer-root][data-composer-placement="home"] {
+  --color-background-composer-surface: transparent !important;
+  --color-background-composer-action-bar: transparent !important;
+
+  & [data-composer-surface-variant][data-composer-utility-bar-variant="home"] {
+    --composer-layout-surface-fill: transparent !important;
+    --composer-layout-surface-background: transparent !important;
+    --composer-layout-surface-shadow: none !important;
+    --composer-layout-surface-backdrop-filter: none !important;
+
+    & > [data-composer-body] {
+      background: transparent !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+
+  & > [data-composer-rail][data-composer-rail-placement="above"]:has(> [data-composer-utility-rail].bg-background-composer-action-bar) {
+    margin-block-end: 8px !important;
+    padding-block-end: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  & > [data-composer-rail][data-composer-rail-placement="above"] > [data-composer-utility-rail].bg-background-composer-action-bar {
+    position: relative;
+    padding-block-end: 0 !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 1px solid rgb(60 242 255 / 0.42);
+      background: rgb(7 17 56 / 0.78);
+      backdrop-filter: blur(var(--p3r-card-blur)) saturate(130%);
+    }
+
+    & [data-composer-footer-responsive] {
+      position: relative;
+      color: var(--p3r-white);
+    }
+
+    & [data-composer-utility-bar-scroll-area] {
+      background: transparent !important;
+      border-radius: 0 !important;
+    }
+
+    & [data-composer-utility-bar-scroll-area] button:not(:disabled):is(:hover, :focus-visible, [aria-expanded="true"]) {
+      background-color: rgb(37 112 255 / 0.28);
+      color: var(--p3r-white);
+    }
+  }
+}
+
 html[data-codex-p3r="__P3R_TOKEN__"] [data-codex-composer] {
   caret-color: var(--p3r-sp-yellow);
 }

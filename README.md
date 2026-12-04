@@ -72,6 +72,17 @@ p3r-ai-desktop-themes/
 
 ---
 
+## 更新日志
+
+### `v1.0.1`（2026-12-04）
+- **Codex Desktop**：修复 New Chat / Home 首页视图下输入框叠加原生深灰圆角底框的问题，完整恢复 P3R 青蓝/亮黄斜切外框。
+- **Codex Desktop**：适配 Home 页顶部工作区工具栏（Action Bar / Utility Rail），去除原生灰底与向下叠层遮挡，统一为 P3R 深蓝毛玻璃与青蓝描边风格。
+
+### `v1.0.0`（2026-11-30）
+- 首次发布 Antigravity、Codex Desktop、Claude Desktop 三端统一的 P3R Reload Signature 皮肤套件，内置 4K60 动态壁纸与 Codex 静态降级素材、三端实机截图及 Bilibili 演示视频。
+
+---
+
 ## 致谢与说明
 
 - Antigravity 皮肤运行于开源项目 [`Anarcadia/chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) 之上，感谢原作者提供的插件化热重载底座。
