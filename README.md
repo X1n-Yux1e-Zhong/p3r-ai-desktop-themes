@@ -74,6 +74,10 @@ p3r-ai-desktop-themes/
 
 ## 更新日志
 
+### `v1.0.2`（2026-12-05）
+- **Codex / ChatGPT Desktop**：修复 ChatGPT 视图下宽表格（DIL Table 与 Markdown 宽表）因负外边距和全屏列宽外扩捅出 P3R 回复卡片右边框的问题，改为限制在卡片内宽并支持内部横向滚动。
+- **Codex / ChatGPT Desktop**：补齐 ChatGPT 视图（对话页与首页）底部主输入框的 P3R 青蓝/亮黄斜切外框适配，解决退回原生灰条的问题。
+
 ### `v1.0.1`（2026-12-04）
 - **Codex Desktop**：修复 New Chat / Home 首页视图下输入框叠加原生深灰圆角底框的问题，完整恢复 P3R 青蓝/亮黄斜切外框。
 - **Codex Desktop**：适配 Home 页顶部工作区工具栏（Action Bar / Utility Rail），去除原生灰底与向下叠层遮挡，统一为 P3R 深蓝毛玻璃与青蓝描边风格。
