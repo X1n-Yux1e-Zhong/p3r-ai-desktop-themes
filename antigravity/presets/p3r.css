@@ -97,6 +97,29 @@ html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] :is([data-markd
   font-variation-settings: normal !important;
 }
 
+/* Sync Antigravity Composer & Lexical Input Typography to P3R Body Font (Beat core/theme.css Slab Mono 400) */
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] :is(
+  .surface-composer-card,
+  #antigravity\.agentSidePanelInputBox,
+  [id="antigravity.agentSidePanelInputBox"]
+) :is(
+  textarea,
+  div[contenteditable="true"],
+  div[contenteditable="true"] :is(p, span, div),
+  [data-lexical-editor="true"],
+  [data-lexical-editor="true"] :is(p, span, div),
+  [data-lexical-editor="true"] span[data-lexical-text="true"],
+  [data-lexical-editor="true"] ~ p.pointer-events-none,
+  div:has(> [data-lexical-editor="true"]) > p.pointer-events-none,
+  .ProseMirror,
+  .ProseMirror :is(p, span)
+):not(pre):not(pre *):not(code):not(.codicon):not(.google-symbols) {
+  font-family: 'Bahnschrift', 'Noto Sans SC', 'Noto Sans JP', 'Microsoft YaHei UI', sans-serif !important;
+  font-weight: 600 !important;
+  font-variation-settings: normal !important;
+  letter-spacing: 0.015em !important;
+}
+
 html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-main-content-body="true"] blockquote {
   border-left: 3px solid #3cf2ff !important;
   padding-left: 12px !important;

@@ -365,7 +365,7 @@ export async function installSignature({ css, token, media, mountFallback }) {
     if (!node || typeof node.closest !== 'function') return null;
     if (isEditableInput(node)) return null;
     if (node.closest('#ag-p3r-live-wallpaper, #ag-p3r-watermark, #ag-p3r-fx-layer')) return null;
-    const el = node.closest('button, a, [role="button"], [role="tab"], [role="menuitem"], [data-app-action-sidebar-thread-row], .ag-p3r-row, #ag-p3r-pill, #ag-p3r-moon');
+    const el = node.closest('button, a, [role="button"], [role="tab"], [role="menuitem"], [data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id], .ag-p3r-row, #ag-p3r-pill, #ag-p3r-moon');
     if (!el) return null;
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') return null;
     const rect = el.getBoundingClientRect();
@@ -951,8 +951,8 @@ export async function installSignature({ css, token, media, mountFallback }) {
   }
 
   function recentRowKeys() {
-    return [...recentList.querySelectorAll('[data-app-action-sidebar-thread-row]')]
-      .map(row => row.getAttribute('data-app-action-sidebar-thread-id') ?? row);
+    return [...recentList.querySelectorAll('[data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]')]
+      .map(row => row.getAttribute('data-app-action-sidebar-thread-id') ?? row.getAttribute('data-sidebar-archive-chatgpt-id') ?? row);
   }
 
   function observeRecentPagination(records) {
@@ -965,7 +965,7 @@ export async function installSignature({ css, token, media, mountFallback }) {
     }
     if (recentList.hasAttribute(recentGuard)) return;
     const footer = recentList.lastElementChild;
-    if (!footer?.matches('[role="listitem"]') || footer.querySelector('[data-app-action-sidebar-thread-row]')) return;
+    if (!footer?.matches('[role="listitem"]') || footer.querySelector('[data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]')) return;
     const spinner = footer.querySelector(':scope > .flex.w-full.justify-center.py-3 > [data-loading-indicator]');
     if (!spinner || !records.some(record => [...record.addedNodes].some(node => node === spinner || node.contains(spinner)))) return;
     const now = performance.now();

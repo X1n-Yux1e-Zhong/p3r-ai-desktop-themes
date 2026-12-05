@@ -74,14 +74,16 @@ html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-shell-main-surface], aside[da
 }
 
 html[data-codex-p3r="__P3R_TOKEN__"] :is([data-markdown-text-style="assistant-message"],
-  [data-user-message-bubble], [data-codex-composer], [data-app-action-sidebar-thread-row])
+  [data-user-message-bubble], [data-codex-composer], form[data-chatgpt-composer],
+  [data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id])
   :where(p, li, blockquote, td, span, div, a, button):not(:where(pre, pre *, code, code *, kbd, kbd *,
     .monaco-editor, .monaco-editor *, .cm-editor, .cm-editor *, .ProseMirror-code-block, .ProseMirror-code-block *,
     [data-code-block], [data-code-block] *, [data-diff-view], [data-diff-view] *, [data-diff-line], [data-diff-line] *,
     .codicon, .codicon *, .google-symbols, .google-symbols *, [class*="material-symbols"], [class*="material-symbols"] *,
     svg, svg *, [data-icon], [data-icon] *, :is(strong, b, h1, h2, h3, h4, h5, h6, th) *)),
 html[data-codex-p3r="__P3R_TOKEN__"] :is([data-markdown-text-style="assistant-message"],
-  [data-user-message-bubble], [data-codex-composer], [data-app-action-sidebar-thread-row]) {
+  [data-user-message-bubble], [data-codex-composer], form[data-chatgpt-composer],
+  [data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]) {
   font-family: var(--p3r-body-font) !important;
   font-weight: 600 !important;
   font-variation-settings: normal !important;
@@ -150,18 +152,18 @@ html[data-codex-p3r="__P3R_TOKEN__"] aside[data-app-shell-left-panel-appearance]
   transform: translateX(3px);
 }
 
-html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row] {
+html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]) {
   border-radius: 0 !important;
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.14s ease;
 }
 
-html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row]:hover:not([aria-current="page"]) {
+html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]):hover:not([aria-current="page"]) {
   background: rgb(13 77 255 / 0.55) !important;
   box-shadow: inset 2px 0 var(--p3r-cyan);
   transform: translateX(4px);
 }
 
-html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row][aria-current="page"] {
+html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id])[aria-current="page"] {
   --color-text: var(--p3r-cobalt);
   --color-text-primary: var(--p3r-cobalt);
   --color-text-secondary: var(--p3r-cobalt);
@@ -177,7 +179,7 @@ html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row][aria-c
   filter: drop-shadow(3px 3px 0 rgb(7 12 28 / 0.70));
 }
 
-html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row][aria-current="page"]::after {
+html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id])[aria-current="page"]::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -190,7 +192,7 @@ html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row][aria-c
   pointer-events: none;
 }
 
-html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row][aria-current="page"]::before {
+html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id])[aria-current="page"]::before {
   content: "";
   position: absolute;
   inset-inline-start: 6px;
@@ -203,7 +205,7 @@ html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row][aria-c
   pointer-events: none;
 }
 
-html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-thread-row][aria-current="page"]
+html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id])[aria-current="page"]
   :where([data-interactive-row-button], [data-interactive-row-button] span) {
   color: var(--p3r-cobalt) !important;
   font-weight: 700 !important;
@@ -365,9 +367,10 @@ html[data-codex-p3r="__P3R_TOKEN__"] [data-markdown-text-style="assistant-messag
 html[data-codex-p3r="__P3R_TOKEN__"] :is(
   [data-codex-composer-root] [data-composer-surface-variant],
   :where(
-    [data-thread-scroll-footer="true"] form[data-chatgpt-composer][data-composer-placement="thread"] fieldset,
-    [data-home-feed-composer="true"] form[data-chatgpt-composer][data-composer-placement="home"] fieldset
-  ) > [data-composer-surface-variant="default"]
+    [data-thread-scroll-footer="true"] form[data-chatgpt-composer][data-composer-placement="thread"] fieldset
+  ) > [data-composer-surface-variant="default"],
+  :where([data-home-feed-composer="true"] form[data-chatgpt-composer][data-composer-placement="home"])
+    [data-composer-surface-variant="default"]
 ) {
   position: relative;
   isolation: isolate;
@@ -402,10 +405,55 @@ html[data-codex-p3r="__P3R_TOKEN__"] :is(
     backdrop-filter: blur(var(--p3r-card-blur)) saturate(130%);
   }
 
+  /* Keep the lower slants shallow when the editor grows above the controls. */
+  &:where(form[data-chatgpt-composer] *, [data-codex-composer-root]:is([data-composer-placement="thread"], [data-composer-placement="home"]) *) {
+    &::before {
+      clip-path: polygon(0 0, 100% 10%, 98.4% 100%, 1.3% max(96%, calc(100% - 5px)));
+    }
+
+    &::after {
+      clip-path: polygon(0.2% 2%, 99.6% 11%, 98.2% max(97%, calc(100% - 3px)),
+        1.3% max(94%, calc(100% - 4px)));
+    }
+  }
+
   &:focus-within::before {
     background: linear-gradient(115deg, var(--p3r-cyan) 0%, #2570ff 48%, var(--p3r-sp-yellow) 100%);
     filter: drop-shadow(0 0 14px rgb(60 242 255 / 0.45));
   }
+}
+
+/* ChatGPT control groups sit on the theme's glass, inside the frame's slanted edges. */
+html[data-codex-p3r="__P3R_TOKEN__"] :is(
+  [data-thread-scroll-footer="true"] form[data-chatgpt-composer][data-composer-placement="thread"] fieldset > [data-composer-surface-variant="default"],
+  [data-home-feed-composer="true"] form[data-chatgpt-composer][data-composer-placement="home"] [data-composer-surface-variant="default"]
+) {
+  --color-background-composer-surface: transparent !important;
+  --color-background-composer-action-bar: transparent !important;
+  --composer-layout-surface-fill: transparent !important;
+  --composer-layout-surface-background: transparent !important;
+
+  & [data-composer-footer-responsive] {
+    padding-inline-start: max(22px, calc(12px + 1.3%)) !important;
+    padding-inline-end: max(24px, calc(7px + 1.8%)) !important;
+  }
+
+  & :is([data-composer-leading-controls="true"], [data-composer-trailing-controls="true"]) {
+    background: transparent !important;
+    border-radius: 0 !important;
+
+    & button[aria-expanded]:not(:disabled):is(:hover, :focus-visible, [aria-expanded="true"]) {
+      background-color: rgb(37 112 255 / 0.28);
+      color: var(--p3r-white);
+    }
+  }
+}
+
+/* Keep the editor, attachments, and footer inside the native Codex frame. */
+html[data-codex-p3r="__P3R_TOKEN__"] [data-codex-composer-root]:is([data-composer-placement="thread"], [data-composer-placement="home"])
+  [data-composer-surface-variant] > [data-composer-body] {
+  padding-inline-start: max(16px, calc(6px + 1.3%)) !important;
+  padding-inline-end: max(16px, calc(4px + 1.8%)) !important;
 }
 
 /* Home paints its native surface on the body and overlaps the utility rail. */
@@ -472,7 +520,9 @@ html[data-codex-p3r="__P3R_TOKEN__"] [data-codex-composer-root][data-composer-pl
   }
 }
 
-html[data-codex-p3r="__P3R_TOKEN__"] [data-codex-composer] {
+html[data-codex-p3r="__P3R_TOKEN__"] [data-codex-composer],
+html[data-codex-p3r="__P3R_TOKEN__"] form[data-chatgpt-composer],
+html[data-codex-p3r="__P3R_TOKEN__"] form[data-chatgpt-composer] [contenteditable="true"] {
   caret-color: var(--p3r-sp-yellow);
 }
 
@@ -1131,7 +1181,7 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-streaming #ag-p3r-pill .ag-p3r-mk-sp {
 
 @media (prefers-reduced-motion: reduce) {
   html[data-codex-p3r="__P3R_TOKEN__"] #root,
-  html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], #ag-p3r-watermark, #ag-p3r-moon, #ag-p3r-pill),
+  html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id], #ag-p3r-watermark, #ag-p3r-moon, #ag-p3r-pill),
   html[data-codex-p3r="__P3R_TOKEN__"] aside[data-app-shell-left-panel-appearance]
     [data-appearance="plain"] > [data-codex-tab-conversation-drop-target] > button,
   html[data-codex-p3r="__P3R_TOKEN__"] [data-composer-surface-variant]::before {
