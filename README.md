@@ -74,6 +74,17 @@ p3r-ai-desktop-themes/
 
 ## 更新日志
 
+### `v1.1.0`（2026-12-07）
+- **三端统一 · 悬浮球隐身与召回**：新增 `TACTICS` 面板开关「隐藏校徽悬浮球」，隐藏后右缘常驻一枚极细的 P3R 斜切拉片（`#3cf2ff` 左亮边、竖排 `P3R`、悬停转 `#f4e818`），四角零圆角；`Alt+Shift+P` 随处召回浮动面板，开屏时自动校正位置并避开内置浏览器分屏区域。
+- **Google Antigravity**：修复内置浏览器分屏时动态壁纸与月相 HUD 压盖网页视口的问题 —— 壁纸与月相改为按分屏边界动态避让，分屏关闭后自动恢复；月相与校徽在窄区自动移出或暂时隐藏，不再互相遮挡。
+- **Google Antigravity**：思考中 / 正在工作条改为正宗 P3R 规格——零圆角 + 右侧凌厉斜切、轻透钴蓝毛玻璃、`1.5px` 青蓝描边、左侧 `3.5px` SP 黄强调条、亮白文字，与 Codex、Claude 三端统一。
+- **Codex Desktop**：补齐命令执行摘要行、耗时折叠行与系统提示 / 限额行的深海蓝毛玻璃战术底条，解决这些行裸飘在壁纸上难以阅读的问题；提示行额外带琥珀色左侧强调条。
+- **Codex Desktop**：新增 `open-uri.mjs` / `open-uri.vbs` 与 `Set-CodexUriHandler.ps1`，支持通过 `codex://` URI 直接跳转到指定会话线程，便于调试与外部联动。
+- **Claude Desktop**：修复审批卡片 Primary 主按钮（含 `SplitDropdownButton`）被全局白字规则刷成白底白字不可见的问题，主按钮改为深藏蓝字 + 白底 + 电光青悬停，次按钮改深蓝青边，全部零圆角；审批卡外层多层套框与纯黑宽条清理干净，只保留 `[data-approval-card-root]` 一张 P3R 卡片。
+- **Claude Desktop**：右侧分屏 / 侧栏由半透明改为实底深海蓝 + 左侧青色边线，修复分屏内容穿透到壁纸的问题。
+- **Claude Desktop**：输入框统一为不对称斜切梯形，聚焦时整圈由青蓝扫向 SP 黄；正文字号全线收敛为 `14px / 20px`，消除与原生组件的大小断层。
+- **Claude Desktop**：常驻右缘 P3R 拉片与 `Alt+Shift+P` 召回与前两端对齐，隐藏校徽后仍可随时唤回控制面板。
+
 ### `v1.0.3`（2026-12-06）
 - **Codex / ChatGPT Desktop**：补齐 ChatGPT 聊天侧边栏行（`[data-sidebar-archive-chatgpt-id]`）的 P3R 白色斜切高亮名片、直角、悬停蓝光与最近列表分页兼容。
 - **Codex / ChatGPT Desktop**：修复 ChatGPT 视图输入框右侧按钮组出现原生实心深灰底条的问题，并为 ChatGPT 与 Codex 原生主输入框（对话页与首页）统一补齐左右安全留白与浅底斜切，彻底避免按钮及文本贴边压框。

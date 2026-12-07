@@ -14,7 +14,7 @@
     try { window.__ag_p3r_wp_cleanup(); } catch (_) {}
   }
   document.querySelectorAll(
-    '#ag-p3r-live-wallpaper,#ag-p3r-watermark,#ag-p3r-dock,#ag-p3r-moon,#ag-p3r-fx-layer'
+    '#ag-p3r-live-wallpaper,#ag-p3r-watermark,#ag-p3r-dock,#ag-p3r-moon,#ag-p3r-fx-layer,#ag-p3r-edge-tab'
   ).forEach((el) => { if (el && el.parentNode) el.parentNode.removeChild(el); });
 
   const BASE_URL   = 'http://127.0.0.1:47319';
@@ -23,6 +23,8 @@
   const POS_KEY    = 'ag_p3r_reload_pos_v1';
   const MAX_ALPHA  = 0.92;
   const MAX_BLUR   = 24;
+  const GATEWAY_LABEL_LIMIT = 40;
+  const GATEWAY_LABEL_SELECTOR = '.dframe-sidebar .df-footer-suffix';
 
   /* Claude DOM 就绪判断：有 .dframe-content 或已有输入框 */
   const READY_SELECTOR =
@@ -31,9 +33,13 @@
 
   const DEFAULT_CFG = {
     videoEnabled: true, chatScrim: true, sidebarGlass: true,
-    watermark: true, moonHud: true, btnFx: true, btnSfx: false,
-    panelAlpha: 0.66, blurPx: 12, peek: false
+    watermark: true, moonHud: true, hideDock: false, btnFx: true, btnSfx: false,
+    panelAlpha: 0.66, blurPx: 12, gatewayName: '', peek: false
   };
+
+  function normalizeGatewayName(value) {
+    return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, GATEWAY_LABEL_LIMIT) : '';
+  }
 
   let cfg = { ...DEFAULT_CFG };
   try {
@@ -41,11 +47,12 @@
     if (raw) {
       const p = JSON.parse(raw);
       if (p && typeof p === 'object') {
-        ['videoEnabled','chatScrim','sidebarGlass','watermark','moonHud','btnFx','btnSfx'].forEach((k) => {
+        ['videoEnabled','chatScrim','sidebarGlass','watermark','moonHud','hideDock','btnFx','btnSfx'].forEach((k) => {
           if (typeof p[k] === 'boolean') cfg[k] = p[k];
         });
         if (typeof p.panelAlpha === 'number' && Number.isFinite(p.panelAlpha))
           cfg.panelAlpha = Math.max(0, Math.min(MAX_ALPHA, p.panelAlpha));
+        cfg.gatewayName = normalizeGatewayName(p.gatewayName);
         if (typeof p.blurPx === 'number' && Number.isFinite(p.blurPx))
           cfg.blurPx = Math.max(0, Math.min(MAX_BLUR, Math.round(p.blurPx)));
       }
@@ -58,10 +65,16 @@
     if (rp) {
       const p = JSON.parse(rp);
       if (p && typeof p === 'object') {
-        if (p.dock && typeof p.dock.left === 'number' && typeof p.dock.top === 'number')
-          customPos.dock = { left: Math.round(p.dock.left), top: Math.round(p.dock.top) };
-        if (p.moon && typeof p.moon.left === 'number' && typeof p.moon.top === 'number')
-          customPos.moon = { left: Math.round(p.moon.left), top: Math.round(p.moon.top) };
+        /* 位置以「距窗口右边缘的偏移 right」保存，窗口变窄或面板开合时不会被甩到左侧。
+           旧版保存的是绝对 left：按当时的控件宽度换算成 right（dock 74px，月相 136px）。 */
+        const readPos = (v, defW) => {
+          if (!v || typeof v !== 'object' || typeof v.top !== 'number') return null;
+          if (typeof v.right === 'number') return { right: Math.round(v.right), top: Math.round(v.top) };
+          if (typeof v.left === 'number') return { right: Math.max(6, Math.round(innerWidth - v.left - defW)), top: Math.round(v.top) };
+          return null;
+        };
+        customPos.dock = readPos(p.dock, 74);
+        customPos.moon = readPos(p.moon, 136);
       }
     }
   } catch (_) {}
@@ -204,6 +217,8 @@
       switchRowHtml('按键合成音效',    'ag-p3r-chk-btn-sfx') +
       switchRowHtml('RELOAD 建筑水印', 'ag-p3r-chk-watermark') +
       switchRowHtml('月相与状态 HUD', 'ag-p3r-chk-moon') +
+      switchRowHtml('隐藏校徽悬浮球', 'ag-p3r-chk-hide-dock') +
+      '<div class="ag-p3r-shortcut-hint">隐藏后按 Alt+Shift+P 或贴最右缘唤出</div>' +
       '<div class="ag-p3r-slider-wrap">' +
         '<div class="ag-p3r-slider-head"><span>毛玻璃透明度</span><b id="ag-p3r-alpha-val">66%</b></div>' +
         '<input type="range" id="ag-p3r-rng-alpha" min="0" max="' + MAX_ALPHA + '" step="0.01">' +
@@ -212,6 +227,11 @@
         '<div class="ag-p3r-slider-head"><span>模糊强度</span><b id="ag-p3r-blur-val">12px</b></div>' +
         '<input type="range" id="ag-p3r-rng-blur" min="0" max="' + MAX_BLUR + '" step="1">' +
       '</div>' +
+      '<label class="ag-p3r-slider-wrap" for="ag-p3r-gateway-name">' +
+        '<span class="ag-p3r-slider-head">网关显示名</span>' +
+        '<input id="ag-p3r-gateway-name" class="ag-p3r-gateway-name" type="text" maxlength="' + GATEWAY_LABEL_LIMIT + '"' +
+          ' placeholder="网关（留空使用默认名）" autocomplete="off" spellcheck="false">' +
+      '</label>' +
       '<div class="ag-p3r-btn-row">' +
         '<button type="button" class="ag-p3r-mini-btn primary" id="ag-p3r-btn-peek"><span>全景预览</span></button>' +
         '<button type="button" class="ag-p3r-mini-btn" id="ag-p3r-btn-replay"><span>重播落水</span></button>' +
@@ -271,8 +291,21 @@
   const chkBtnSfx       = dock.querySelector('#ag-p3r-chk-btn-sfx');
   const chkWatermark    = dock.querySelector('#ag-p3r-chk-watermark');
   const chkMoon         = dock.querySelector('#ag-p3r-chk-moon');
+  const chkHideDock     = dock.querySelector('#ag-p3r-chk-hide-dock');
+
+  /* ── 4b. 校徽隐藏时的最右缘自动探头小拉片 ── */
+  const edgeTabEl = document.createElement('button');
+  edgeTabEl.type = 'button';
+  edgeTabEl.id = 'ag-p3r-edge-tab';
+  edgeTabEl.className = 'notranslate';
+  edgeTabEl.setAttribute('translate', 'no');
+  edgeTabEl.setAttribute('aria-label', '展开 P3R 控制面板 (Alt+Shift+P)');
+  edgeTabEl.title = '展开 P3R // TACTICS 面板 (Alt+Shift+P)';
+  edgeTabEl.innerHTML = '<span class="ag-p3r-edge-tab-pill">P3R</span>';
   const rngAlpha        = dock.querySelector('#ag-p3r-rng-alpha');
   const rngBlur         = dock.querySelector('#ag-p3r-rng-blur');
+  const gatewayNameInput = dock.querySelector('#ag-p3r-gateway-name');
+  gatewayNameInput.value = cfg.gatewayName;
   const alphaValEl      = dock.querySelector('#ag-p3r-alpha-val');
   const blurValEl       = dock.querySelector('#ag-p3r-blur-val');
   const btnPeek         = dock.querySelector('#ag-p3r-btn-peek');
@@ -477,11 +510,20 @@
       target.setAttribute('data-p3r-live', 'true');
   }
 
+  function syncGatewayName() {
+    document.querySelectorAll(GATEWAY_LABEL_SELECTOR).forEach((label) => {
+      if (!cfg.gatewayName) label.removeAttribute('data-p3r-gateway-name');
+      else if (label.getAttribute('data-p3r-gateway-name') !== cfg.gatewayName)
+        label.setAttribute('data-p3r-gateway-name', cfg.gatewayName);
+    });
+  }
+
   function syncConfigToDom() {
     if (destroyed) return;
     const html = document.documentElement;
     html.classList.toggle('p3r-wm-on', !!cfg.watermark);
     html.classList.toggle('p3r-moon-on', !!cfg.moonHud);
+    html.classList.toggle('p3r-dock-hidden', !!cfg.hideDock);
     html.classList.toggle('p3r-btn-fx', !!cfg.btnFx);
     html.classList.toggle('p3r-peek', !!cfg.peek);
     html.classList.toggle('p3r-sidebar-glass-off', !cfg.sidebarGlass);
@@ -497,23 +539,42 @@
     chkBtnSfx.checked       = !!cfg.btnSfx;
     chkWatermark.checked    = !!cfg.watermark;
     chkMoon.checked         = !!cfg.moonHud;
+    chkHideDock.checked     = !!cfg.hideDock;
     rngAlpha.value  = String(cfg.panelAlpha);
     rngBlur.value   = String(cfg.blurPx);
     alphaValEl.textContent = Math.round(cfg.panelAlpha * 100) + '%';
     blurValEl.textContent  = cfg.blurPx + 'px';
     const peekSpan = btnPeek.querySelector('span');
     if (peekSpan) peekSpan.textContent = cfg.peek ? '退出预览' : '全景预览';
+    syncGatewayName();
     syncThemeFilter();
     syncVideoPlayback();
+    positionDockWidget();
   }
 
   /* ── 7. 定位 & 拖拽 ── */
+  /* 左侧安全线：侧边栏右缘 + 6px（侧边栏收起或不存在时退化为 4px）。 */
+  function sidebarSafeLeft() {
+    const sb = document.querySelector('.dframe-sidebar');
+    const r = sb ? sb.getBoundingClientRect() : null;
+    const edge = r && r.width > 0 ? Math.round(r.right) : 0;
+    return Math.max(4, edge + 6);
+  }
   function clampCoords(left, top, w, h) {
     const minTop = TITLE_OFFSET + 4;
+    const minLeft = sidebarSafeLeft();
+    const maxLeft = Math.max(minLeft, innerWidth - w - 6);
     return {
-      left: Math.round(Math.max(4, Math.min(Math.max(4, innerWidth - w - 6), left))),
+      left: Math.round(Math.max(minLeft, Math.min(maxLeft, left))),
       top:  Math.round(Math.max(minTop, Math.min(Math.max(minTop, innerHeight - h - 6), top)))
     };
+  }
+  /* 把夹紧后的 left 换算回 right 偏移，样式统一用 right 锚定，left 保持 auto。 */
+  function rightFromLeft(left, w) { return Math.max(6, Math.round(innerWidth - left - w)); }
+  function placeByRight(el, right, top) {
+    el.style.removeProperty('left');
+    el.style.setProperty('right', right + 'px', 'important');
+    el.style.setProperty('top',   top   + 'px', 'important');
   }
 
   function applyDockPopupDirection(left, top) {
@@ -526,11 +587,17 @@
 
   function positionDockWidget() {
     if (destroyed || !dock.isConnected) return;
+    if (cfg.hideDock) {
+      dock.style.removeProperty('left');
+      dock.style.setProperty('top',   '64px', 'important');
+      dock.style.setProperty('right', '16px', 'important');
+      dock.classList.remove('p3r-dock-bottom', 'p3r-dock-left');
+      return;
+    }
     if (customPos.dock) {
-      const c = clampCoords(customPos.dock.left, customPos.dock.top, 74, 78);
-      dock.style.setProperty('left', c.left + 'px', 'important');
-      dock.style.setProperty('top',  c.top  + 'px', 'important');
-      dock.style.setProperty('right', 'auto', 'important');
+      /* 以保存的 right 偏移换算期望 left，再夹进安全区；不回写 customPos，窗口变宽后能回到原位。 */
+      const c = clampCoords(innerWidth - customPos.dock.right - 74, customPos.dock.top, 74, 78);
+      placeByRight(dock, rightFromLeft(c.left, 74), c.top);
       applyDockPopupDirection(c.left, c.top);
     } else {
       dock.style.removeProperty('left');
@@ -544,10 +611,9 @@
     if (destroyed || !moonEl.isConnected) return;
     if (customPos.moon) {
       const r = moonEl.getBoundingClientRect();
-      const c = clampCoords(customPos.moon.left, customPos.moon.top, r.width || 136, r.height || 30);
-      moonEl.style.setProperty('left', c.left + 'px', 'important');
-      moonEl.style.setProperty('top',  c.top  + 'px', 'important');
-      moonEl.style.setProperty('right', 'auto', 'important');
+      const mw = r.width || 136, mh = r.height || 30;
+      const c = clampCoords(innerWidth - customPos.moon.right - mw, customPos.moon.top, mw, mh);
+      placeByRight(moonEl, rightFromLeft(c.left, mw), c.top);
       return;
     }
     moonEl.style.removeProperty('left');
@@ -580,11 +646,11 @@
       if (!moved && Math.hypot(dx, dy) < 5) return;
       if (!moved) { moved = true; targetEl.classList.add('p3r-dragging'); }
       const r = targetEl.getBoundingClientRect();
-      const c = clampCoords(origLeft + dx, origTop + dy, r.width || 74, r.height || 32);
-      targetEl.style.setProperty('left',  c.left + 'px', 'important');
-      targetEl.style.setProperty('top',   c.top  + 'px', 'important');
-      targetEl.style.setProperty('right', 'auto',        'important');
-      customPos[posKey] = c;
+      const dw = r.width || 74;
+      const c = clampCoords(origLeft + dx, origTop + dy, dw, r.height || 32);
+      const rr = rightFromLeft(c.left, dw);
+      placeByRight(targetEl, rr, c.top);
+      customPos[posKey] = { right: rr, top: c.top };
       if (posKey === 'dock') applyDockPopupDirection(c.left, c.top);
     }
     function onUp(ev) {
@@ -616,6 +682,7 @@
     state.dockOpen = dockOpen;
     cardEl.classList.toggle('open', dockOpen);
     pillEl.classList.toggle('p3r-open', dockOpen);
+    edgeTabEl.classList.toggle('p3r-open', dockOpen);
     pillEl.setAttribute('aria-expanded', dockOpen ? 'true' : 'false');
     if (dockOpen) positionDockWidget();
   }
@@ -753,7 +820,7 @@
 
   function scheduleDomSync() {
     if (destroyed || domSyncRaf) return;
-    domSyncRaf = requestAnimationFrame(() => { domSyncRaf = 0; syncVisibility(); });
+    domSyncRaf = requestAnimationFrame(() => { domSyncRaf = 0; syncGatewayName(); syncVisibility(); });
   }
 
   function ensureMounted() {
@@ -763,9 +830,9 @@
       return;
     }
     document.querySelectorAll(
-      '#ag-p3r-live-wallpaper,#ag-p3r-watermark,#ag-p3r-dock,#ag-p3r-moon,#ag-p3r-fx-layer'
+      '#ag-p3r-live-wallpaper,#ag-p3r-watermark,#ag-p3r-dock,#ag-p3r-moon,#ag-p3r-fx-layer,#ag-p3r-edge-tab'
     ).forEach((el) => {
-      if (el !== container && el !== watermark && el !== dock && el !== moonEl && el !== fxLayer && el.parentNode)
+      if (el !== container && el !== watermark && el !== dock && el !== moonEl && el !== fxLayer && el !== edgeTabEl && el.parentNode)
         el.parentNode.removeChild(el);
     });
     if (!container.isConnected) {
@@ -773,9 +840,10 @@
       else document.body.appendChild(container);
     }
     if (!watermark.isConnected) container.insertAdjacentElement('afterend', watermark);
-    if (!moonEl.isConnected)  document.body.appendChild(moonEl);
-    if (!dock.isConnected)    document.body.appendChild(dock);
-    if (!fxLayer.isConnected) document.body.appendChild(fxLayer);
+    if (!moonEl.isConnected)    document.body.appendChild(moonEl);
+    if (!dock.isConnected)      document.body.appendChild(dock);
+    if (!edgeTabEl.isConnected) document.body.appendChild(edgeTabEl);
+    if (!fxLayer.isConnected)   document.body.appendChild(fxLayer);
 
     if (!readyObserver && typeof MutationObserver === 'function') {
       readyObserver = new MutationObserver(scheduleDomSync);
@@ -813,6 +881,20 @@
   bindSwitch(chkBtnSfx,       'btnSfx');
   bindSwitch(chkWatermark,    'watermark');
   bindSwitch(chkMoon,         'moonHud');
+  bindSwitch(chkHideDock,     'hideDock');
+  edgeTabEl.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const next = !dockOpen;
+    setDockExpanded(next);
+    playP3rTone(next ? 'open' : 'close');
+  });
+
+  gatewayNameInput.addEventListener('input', () => {
+    cfg.gatewayName = normalizeGatewayName(gatewayNameInput.value);
+    saveCfg();
+    syncGatewayName();
+  });
+  gatewayNameInput.addEventListener('change', () => { gatewayNameInput.value = cfg.gatewayName; });
 
   rngAlpha.addEventListener('input', () => {
     const v = parseFloat(rngAlpha.value);
@@ -851,15 +933,24 @@
 
   function onDocPointerDown(e) {
     if (destroyed) return;
-    if (dockOpen && !dock.contains(e.target)) setDockExpanded(false);
+    if (dockOpen && !dock.contains(e.target) && !edgeTabEl.contains(e.target)) setDockExpanded(false);
     const t = resolveFxTarget(e.target);
     if (!t) return;
     if (cfg.btnFx && typeof e.clientX === 'number') spawnClickBurst(e.clientX, e.clientY);
-    if (cfg.btnSfx && !t.closest('#ag-p3r-pill,#ag-p3r-card')) playP3rTone('click');
+    if (cfg.btnSfx && !t.closest('#ag-p3r-pill,#ag-p3r-card,#ag-p3r-edge-tab')) playP3rTone('click');
   }
 
   function onDocKeyDown(e) {
-    if (destroyed || e.key !== 'Escape') return;
+    if (destroyed) return;
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyP' || (e.key && e.key.toLowerCase() === 'p'))) {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = !dockOpen;
+      setDockExpanded(next);
+      playP3rTone(next ? 'open' : 'close');
+      return;
+    }
+    if (e.key !== 'Escape') return;
     if (cfg.peek)  { cfg.peek = false; syncConfigToDom(); playP3rTone('close'); return; }
     if (dockOpen)  { setDockExpanded(false); playP3rTone('close'); }
   }
@@ -880,7 +971,7 @@
   moonInterval  = setInterval(() => { if (!destroyed && cfg.moonHud && !document.hidden) updateMoonHudContent(); }, 60000);
   healInterval  = setInterval(() => {
     if (!destroyed && document.body) {
-      if (!container.isConnected || !dock.isConnected || !moonEl.isConnected || !watermark.isConnected) {
+      if (!container.isConnected || !dock.isConnected || !moonEl.isConnected || !watermark.isConnected || !edgeTabEl.isConnected) {
         ensureMounted();
       } else {
         updateDims(); syncVisibility(); syncVideoPlayback();
@@ -918,10 +1009,11 @@
       try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {}
     });
     const html = document.documentElement;
-    ['p3r-ready','p3r-wm-on','p3r-moon-on','p3r-btn-fx','p3r-peek','p3r-streaming','p3r-sidebar-glass-off'].forEach((c) => html.classList.remove(c));
+    ['p3r-ready','p3r-wm-on','p3r-moon-on','p3r-dock-hidden','p3r-btn-fx','p3r-peek','p3r-streaming','p3r-sidebar-glass-off'].forEach((c) => html.classList.remove(c));
     ['--p3r-card-alpha','--p3r-card-blur','--p3r-sidebar-alpha','--p3r-sidebar-blur'].forEach((p) => html.style.removeProperty(p));
+    document.querySelectorAll(GATEWAY_LABEL_SELECTOR).forEach((el) => el.removeAttribute('data-p3r-gateway-name'));
     document.querySelectorAll('[data-p3r-live]').forEach((el) => el.removeAttribute('data-p3r-live'));
-    [container, watermark, dock, moonEl, fxLayer].forEach((el) => { if (el && el.parentNode) el.parentNode.removeChild(el); });
+    [container, watermark, dock, moonEl, fxLayer, edgeTabEl].forEach((el) => { if (el && el.parentNode) el.parentNode.removeChild(el); });
     if (audioCtx && typeof audioCtx.close === 'function') { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
     if (window.__ag_p3r_wp_cleanup === cleanup) delete window.__ag_p3r_wp_cleanup;
     delete window.__ag_p3r_wp_state;

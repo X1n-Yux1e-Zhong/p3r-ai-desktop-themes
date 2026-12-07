@@ -37,6 +37,7 @@ export async function installSignature({ css, token, media, mountFallback }) {
     sidebarGlass: true,
     watermark: true,
     moonHud: true,
+    hidePill: false,
     btnFx: true,
     btnSfx: false,
     panelAlpha: 0.66,
@@ -50,7 +51,7 @@ export async function installSignature({ css, token, media, mountFallback }) {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
-        ['videoEnabled', 'chatScrim', 'sidebarGlass', 'watermark', 'moonHud', 'btnFx', 'btnSfx'].forEach((k) => {
+        ['videoEnabled', 'chatScrim', 'sidebarGlass', 'watermark', 'moonHud', 'hidePill', 'btnFx', 'btnSfx'].forEach((k) => {
           if (typeof parsed[k] === 'boolean') cfg[k] = parsed[k];
         });
         if (typeof parsed.panelAlpha === 'number' && Number.isFinite(parsed.panelAlpha)) {
@@ -255,7 +256,7 @@ export async function installSignature({ css, token, media, mountFallback }) {
   dock.className = 'notranslate';
   dock.setAttribute('translate', 'no');
   dock.innerHTML =
-    '<div id="ag-p3r-card">' +
+    '<div id="ag-p3r-card" tabindex="-1" aria-label="P3R TACTICS" aria-keyshortcuts="Alt+Shift+P">' +
     '  <div class="ag-p3r-card-head"><span>P3R // RELOAD</span><span class="ag-p3r-card-tag"><span>TACTICS</span></span></div>' +
     switchRowHtml('动态视频背景', 'ag-p3r-chk-video') +
     switchRowHtml('护眼深蓝衬底', 'ag-p3r-chk-scrim') +
@@ -264,6 +265,8 @@ export async function installSignature({ css, token, media, mountFallback }) {
     switchRowHtml('按键合成音效', 'ag-p3r-chk-btn-sfx') +
     switchRowHtml('RELOAD 建筑水印', 'ag-p3r-chk-watermark') +
     switchRowHtml('月相与状态 HUD', 'ag-p3r-chk-moon') +
+    switchRowHtml('隐藏校徽悬浮球', 'ag-p3r-chk-hide-pill') +
+    '  <p id="ag-p3r-recall-hint"><kbd>Alt + Shift + P</kbd> 打开或收起 TACTICS</p>' +
     '  <div class="ag-p3r-slider-wrap">' +
     '    <div class="ag-p3r-slider-head"><span>毛玻璃透明度</span><b id="ag-p3r-alpha-val">66%</b></div>' +
     '    <input type="range" id="ag-p3r-rng-alpha" min="0" max="' + MAX_ALPHA + '" step="0.01">' +
@@ -279,14 +282,50 @@ export async function installSignature({ css, token, media, mountFallback }) {
     '    <button type="button" class="ag-p3r-mini-btn" id="ag-p3r-btn-close"><span>收起</span></button>' +
     '  </div>' +
     '</div>' +
-    '<button type="button" id="ag-p3r-pill" draggable="false" aria-expanded="false" aria-controls="ag-p3r-card" title="点击展开控制面板 · 按住可拖动">' +
-    '  <span class="ag-p3r-pill-face">TACTICS</span>' +
-    '  <span class="ag-p3r-mk-hp" aria-hidden="true"></span>' +
-    '  <span class="ag-p3r-mk-sp" aria-hidden="true"></span>' +
+    '<button type="button" id="ag-p3r-recall" hidden aria-expanded="false" aria-controls="ag-p3r-card" aria-label="打开 P3R TACTICS">' +
+    '  <span aria-hidden="true">P3R</span>' +
+    '</button>' +
+    '<button type="button" id="ag-p3r-pill" draggable="false" aria-expanded="false" aria-controls="ag-p3r-card" title="月光馆学园 · P3R // RELOAD TACTICS (点击展开控制面板 · 按住可拖动)">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 156" width="100%" height="100%" aria-hidden="true">' +
+    '  <defs>' +
+    '    <filter id="ag-p3r-mk-rim" x="-15%" y="-15%" width="130%" height="130%">' +
+    '      <feComponentTransfer in="SourceAlpha" result="thresh"><feFuncA type="discrete" tableValues="0 0 0.35 1 1 1 1 1 1 1"/></feComponentTransfer>' +
+    '      <feMorphology in="thresh" operator="dilate" radius="2.4" result="dilated"/>' +
+    '      <feGaussianBlur in="dilated" stdDeviation="0.55" result="soft"/>' +
+    '      <feFlood flood-color="#7beeff" result="cyan"/>' +
+    '      <feComposite in="cyan" in2="soft" operator="in" result="outline"/>' +
+    '      <feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+    '    </filter>' +
+    '    <clipPath id="ag-p3r-gk-inner"><circle cx="74" cy="56" r="25"/></clipPath>' +
+    '  </defs>' +
+    '  <g filter="url(#ag-p3r-mk-rim)">' +
+    '    <circle cx="74" cy="56" r="49" fill="#ffffff" stroke="#070c1c" stroke-width="2.2"/>' +
+    '    <circle cx="74" cy="56" r="43.5" fill="none" stroke="#070c1c" stroke-width="1.6"/>' +
+    '    <circle cx="74" cy="56" r="39.5" fill="#c81d25" stroke="#070c1c" stroke-width="2"/>' +
+    '    <circle cx="74" cy="56" r="30.5" fill="#ffffff" stroke="#070c1c" stroke-width="1.8"/>' +
+    '    <circle cx="74" cy="56" r="28" fill="#f4d028" stroke="#070c1c" stroke-width="1.5"/>' +
+    '    <g clip-path="url(#ag-p3r-gk-inner)">' +
+    '      <rect x="49" y="31" width="25" height="25" fill="#ffffff"/>' +
+    '      <rect x="74" y="31" width="25" height="25" fill="#070c1c"/>' +
+    '      <rect x="49" y="56" width="25" height="25" fill="#070c1c"/>' +
+    '      <rect x="74" y="56" width="25" height="25" fill="#ffffff"/>' +
+    '      <line x1="74" y1="31" x2="74" y2="81" stroke="#070c1c" stroke-width="1.4"/>' +
+    '      <line x1="49" y1="56" x2="99" y2="56" stroke="#070c1c" stroke-width="1.4"/>' +
+    '    </g>' +
+    '    <circle cx="74" cy="56" r="25" fill="none" stroke="#070c1c" stroke-width="1.8"/>' +
+    '    <path d="M40,44 A36,36 0 0,1 84,21" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="3" stroke-linecap="round"/>' +
+    '    <g transform="translate(74 123) rotate(-14)">' +
+    '      <rect x="-56" y="-14.5" width="112" height="29" rx="2.5" fill="#0d5ad0" stroke="#7beeff" stroke-width="2"/>' +
+    '      <polygon class="ag-p3r-mk-hp" points="-47,-8 39,-8 35,-1.5 -51,-1.5" fill="#3cf2ff"/>' +
+    '      <polygon class="ag-p3r-mk-sp" points="-37,1.5 49,1.5 45,8 -41,8" fill="#f4d81c"/>' +
+    '    </g>' +
+    '  </g>' +
+    '</svg>' +
     '</button>';
 
   const cardEl = dock.querySelector('#ag-p3r-card');
   const pillEl = dock.querySelector('#ag-p3r-pill');
+  const recallEl = dock.querySelector('#ag-p3r-recall');
   const chkVideo = dock.querySelector('#ag-p3r-chk-video');
   const chkScrim = dock.querySelector('#ag-p3r-chk-scrim');
   const chkSidebarGlass = dock.querySelector('#ag-p3r-chk-sidebar-glass');
@@ -294,6 +333,8 @@ export async function installSignature({ css, token, media, mountFallback }) {
   const chkBtnSfx = dock.querySelector('#ag-p3r-chk-btn-sfx');
   const chkWatermark = dock.querySelector('#ag-p3r-chk-watermark');
   const chkMoon = dock.querySelector('#ag-p3r-chk-moon');
+  const chkHidePill = dock.querySelector('#ag-p3r-chk-hide-pill');
+  chkHidePill.setAttribute('aria-describedby', 'ag-p3r-recall-hint');
   const rngAlpha = dock.querySelector('#ag-p3r-rng-alpha');
   const rngBlur = dock.querySelector('#ag-p3r-rng-blur');
   const alphaValEl = dock.querySelector('#ag-p3r-alpha-val');
@@ -426,13 +467,24 @@ export async function installSignature({ css, token, media, mountFallback }) {
     if (cfg.btnFx && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
       spawnClickBurst(e.clientX, e.clientY);
     }
-    if (cfg.btnSfx && !t.closest('#ag-p3r-pill, #ag-p3r-card')) {
+    if (cfg.btnSfx && !t.closest('#ag-p3r-pill, #ag-p3r-card, #ag-p3r-recall')) {
       playP3rTone('click');
     }
   }
 
   function onDocKeyDown(e) {
-    if (destroyed || e.key !== 'Escape') return;
+    if (destroyed) return;
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.repeat) {
+        if (!dockOpen) focusBeforeRecall = document.activeElement;
+        toggleDock();
+        if (dockOpen) cardEl.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (e.key !== 'Escape') return;
     if (cfg.peek || (dockOpen && dock.contains(e.target))) {
       e.preventDefault();
       e.stopPropagation();
@@ -571,6 +623,16 @@ export async function installSignature({ css, token, media, mountFallback }) {
     chkBtnSfx.checked = !!cfg.btnSfx;
     chkWatermark.checked = !!cfg.watermark;
     chkMoon.checked = !!cfg.moonHud;
+    chkHidePill.checked = cfg.hidePill;
+    dock.classList.toggle('p3r-pill-hidden', cfg.hidePill);
+    if (pillEl.hidden !== cfg.hidePill) pillEl.hidden = cfg.hidePill;
+    const hideRecall = !cfg.hidePill || cfg.peek;
+    if (recallEl.hidden !== hideRecall) recallEl.hidden = hideRecall;
+    const hideMoon = !cfg.moonHud || cfg.peek;
+    if (moonEl.hidden !== hideMoon) {
+      moonEl.hidden = hideMoon;
+      if (!hideMoon) positionMoonWidget();
+    }
     rngAlpha.value = String(cfg.panelAlpha);
     rngBlur.value = String(cfg.blurPx);
     alphaValEl.textContent = Math.round(cfg.panelAlpha * 100) + '%';
@@ -729,13 +791,22 @@ export async function installSignature({ css, token, media, mountFallback }) {
     };
   }
 
+  let focusBeforeRecall = null;
+
   function setDockExpanded(open) {
+    const restoreFocus = !open && cardEl.contains(document.activeElement);
     dockOpen = !!open;
     state.dockOpen = dockOpen;
     cardEl.classList.toggle('open', dockOpen);
     pillEl.classList.toggle('p3r-open', dockOpen);
     pillEl.setAttribute('aria-expanded', dockOpen ? 'true' : 'false');
-    if (dockOpen) positionDockWidget();
+    recallEl.setAttribute('aria-expanded', dockOpen ? 'true' : 'false');
+    if (dockOpen) {
+      positionDockWidget();
+    } else {
+      if (restoreFocus && focusBeforeRecall?.isConnected) focusBeforeRecall.focus({ preventScroll: true });
+      focusBeforeRecall = null;
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -848,7 +919,6 @@ export async function installSignature({ css, token, media, mountFallback }) {
     }
     requestVideos();
     if (loopFailed && (introFailed || introVideo.ended || handedOff)) {
-      if (!fallback) state.mode = 'css';
       startFallback();
       return;
     }
@@ -1072,6 +1142,12 @@ export async function installSignature({ css, token, media, mountFallback }) {
     }, { signal: controls.signal });
   }
   pillEl.addEventListener('click', event => { if (event.detail === 0) toggleDock(); }, { signal: controls.signal });
+  recallEl.addEventListener('click', () => {
+    if (dockOpen) return;
+    focusBeforeRecall = recallEl;
+    toggleDock();
+    cardEl.focus({ preventScroll: true });
+  }, { signal: controls.signal });
   bindSwitch(chkVideo, 'videoEnabled');
   bindSwitch(chkScrim, 'chatScrim');
   bindSwitch(chkSidebarGlass, 'sidebarGlass');
@@ -1079,6 +1155,7 @@ export async function installSignature({ css, token, media, mountFallback }) {
   bindSwitch(chkBtnSfx, 'btnSfx');
   bindSwitch(chkWatermark, 'watermark');
   bindSwitch(chkMoon, 'moonHud');
+  bindSwitch(chkHidePill, 'hidePill');
 
   rngAlpha.addEventListener('input', () => {
     const v = parseFloat(rngAlpha.value);

@@ -131,13 +131,16 @@ html[data-codex-p3r="__P3R_TOKEN__"] [data-app-action-sidebar-section-heading="R
 
 html[data-codex-p3r="__P3R_TOKEN__"] aside[data-app-shell-left-panel-appearance]
   [data-appearance="plain"] > [data-codex-tab-conversation-drop-target] > button {
-  background: rgb(7 12 28 / 0.86) !important;
-  border: 1.5px solid rgb(60 242 255 / 0.52) !important;
+  max-block-size: 28px;
+  padding-block: 3px !important;
+  margin-block-end: 3px;
+  background: rgb(12 52 127 / 0.52) !important;
+  border: 1.5px solid transparent !important;
   border-inline-start: 3.5px solid var(--p3r-cyan) !important;
   border-radius: 0 !important;
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   color: var(--p3r-white) !important;
-  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition: none;
 }
 
 html[data-codex-p3r="__P3R_TOKEN__"] aside[data-app-shell-left-panel-appearance]
@@ -149,7 +152,6 @@ html[data-codex-p3r="__P3R_TOKEN__"] aside[data-app-shell-left-panel-appearance]
   color: #061cc4 !important;
   font-weight: 800;
   font-style: italic;
-  transform: translateX(3px);
 }
 
 html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]) {
@@ -308,6 +310,25 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-streaming :where([data-rail-chat-transc
   to { opacity: 1; transform: translateX(2px); }
 }
 
+/* Native thread activity and waiting text. */
+html[data-codex-p3r="__P3R_TOKEN__"] :where([data-rail-chat-transcript], [data-app-action-timeline-scroll])
+  [data-shimmer-visibility-root][role="status"] {
+  --agent-activity-summary-color: var(--p3r-white);
+  background-color: rgb(5 16 54 / 0.94) !important;
+  backdrop-filter: blur(10px) saturate(125%);
+  border: 1px solid rgb(60 242 255 / 0.42);
+  border-inline-start: 3px solid var(--p3r-sp-yellow);
+  padding: 3px 8px;
+  color: var(--p3r-white) !important;
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] :where([data-rail-chat-transcript], [data-app-action-timeline-scroll])
+  [data-shimmer-visibility-root][role="status"]
+  :where(span):not([aria-hidden="true"], [aria-hidden="true"] *) {
+  color: var(--p3r-white) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
 html[data-codex-p3r="__P3R_TOKEN__"] [data-user-message-bubble] {
   --color-background-user-message: transparent;
   --color-text-user-message: var(--p3r-white);
@@ -369,7 +390,7 @@ html[data-codex-p3r="__P3R_TOKEN__"] :is(
   :where(
     [data-thread-scroll-footer="true"] form[data-chatgpt-composer][data-composer-placement="thread"] fieldset
   ) > [data-composer-surface-variant="default"],
-  :where([data-home-feed-composer="true"] form[data-chatgpt-composer][data-composer-placement="home"])
+  :where(form[data-composer-placement="home"]:is([data-chatgpt-composer], [data-thread-find-composer="true"]))
     [data-composer-surface-variant="default"]
 ) {
   position: relative;
@@ -406,7 +427,7 @@ html[data-codex-p3r="__P3R_TOKEN__"] :is(
   }
 
   /* Keep the lower slants shallow when the editor grows above the controls. */
-  &:where(form[data-chatgpt-composer] *, [data-codex-composer-root]:is([data-composer-placement="thread"], [data-composer-placement="home"]) *) {
+  &:where(form[data-chatgpt-composer] *, form[data-composer-placement="home"][data-thread-find-composer="true"] *, [data-codex-composer-root]:is([data-composer-placement="thread"], [data-composer-placement="home"]) *) {
     &::before {
       clip-path: polygon(0 0, 100% 10%, 98.4% 100%, 1.3% max(96%, calc(100% - 5px)));
     }
@@ -426,7 +447,7 @@ html[data-codex-p3r="__P3R_TOKEN__"] :is(
 /* ChatGPT control groups sit on the theme's glass, inside the frame's slanted edges. */
 html[data-codex-p3r="__P3R_TOKEN__"] :is(
   [data-thread-scroll-footer="true"] form[data-chatgpt-composer][data-composer-placement="thread"] fieldset > [data-composer-surface-variant="default"],
-  [data-home-feed-composer="true"] form[data-chatgpt-composer][data-composer-placement="home"] [data-composer-surface-variant="default"]
+  form[data-composer-placement="home"]:is([data-chatgpt-composer], [data-thread-find-composer="true"]) [data-composer-surface-variant="default"]
 ) {
   --color-background-composer-surface: transparent !important;
   --color-background-composer-action-bar: transparent !important;
@@ -526,6 +547,224 @@ html[data-codex-p3r="__P3R_TOKEN__"] form[data-chatgpt-composer] [contenteditabl
   caret-color: var(--p3r-sp-yellow);
 }
 
+/* Chat / Work use the same slant on the glass frame and the active segment. */
+html[data-codex-p3r="__P3R_TOKEN__"] [class~="@container/home-mode-toggle"]
+  [role="group"]:has(> button[aria-pressed]) {
+  --p3r-mode-cut: 8px;
+  --p3r-mode-outline: 1.5px;
+  padding: 3px;
+  border-radius: 0 !important;
+  background: rgb(8 27 83 / calc(var(--p3r-card-alpha) * 0.85));
+  backdrop-filter: blur(var(--p3r-card-blur)) saturate(125%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--p3r-mode-cut)) 100%, 0 100%);
+  transition: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--p3r-cyan);
+    clip-path: polygon(evenodd,
+      0 0, 100% 0, calc(100% - var(--p3r-mode-cut)) 100%, 0 100%, 0 0,
+      var(--p3r-mode-outline) var(--p3r-mode-outline),
+      calc(100% - var(--p3r-mode-outline)) var(--p3r-mode-outline),
+      calc(100% - var(--p3r-mode-cut) - var(--p3r-mode-outline)) calc(100% - var(--p3r-mode-outline)),
+      var(--p3r-mode-outline) calc(100% - var(--p3r-mode-outline)),
+      var(--p3r-mode-outline) var(--p3r-mode-outline)
+    );
+  }
+
+  & > span[aria-hidden="true"] {
+    display: none;
+  }
+
+  & > button[aria-pressed] {
+    color: var(--p3r-white);
+    border: 1px solid transparent;
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--p3r-mode-cut) + 1px) 100%, 0 100%);
+    font-weight: 700;
+    transition: none;
+  }
+
+  & > button[aria-pressed="false"]:not(:disabled):is(:hover, :focus-visible) {
+    background: rgb(60 242 255 / 0.18);
+    border-color: var(--p3r-cyan);
+  }
+
+  & > button[aria-pressed="true"] {
+    background: #fff;
+    border-block-start: 2px solid var(--p3r-crimson-edge);
+    color: var(--p3r-cobalt);
+    font-weight: 800;
+    font-style: italic;
+  }
+
+  & > button[aria-pressed]:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+/* Apply the glass to the row so the prompt and dismiss button share one surface. */
+html[data-codex-p3r="__P3R_TOKEN__"] [class~="group/home-suggestions"]
+  [class~="group/home-suggestion-list-item"]:has(> button[data-composer-mode]) {
+  --p3r-suggestion-alpha: calc(var(--p3r-card-alpha) * 0.85);
+  background: rgb(7 23 76 / var(--p3r-suggestion-alpha));
+  backdrop-filter: blur(var(--p3r-card-blur)) saturate(125%);
+  border: 1px solid rgb(60 242 255 / 0.70);
+  border-inline-start: 3px solid var(--p3r-cyan);
+  border-radius: 0 !important;
+  color: var(--p3r-white) !important;
+  transition: none;
+
+  &:is(:hover, :focus-within) {
+    --p3r-suggestion-alpha: calc(var(--p3r-card-alpha) * 0.95);
+    border-color: var(--p3r-cyan);
+  }
+
+  & > button {
+    color: inherit !important;
+    border-radius: 0 !important;
+    transition: none;
+  }
+
+  & > button[data-composer-mode] {
+    background: transparent !important;
+  }
+}
+
+/* Work paints the primary surface on the nested body and docks its utility
+   tray partly under it. Inset the tray's paint without moving its controls. */
+html[data-codex-p3r="__P3R_TOKEN__"] form[data-composer-placement="home"][data-thread-find-composer="true"]
+  [data-composer-surface-variant="default"] {
+  --composer-layout-surface-shadow: none !important;
+  --composer-layout-surface-backdrop-filter: none !important;
+
+  &::before {
+    transition: none;
+  }
+
+  & [data-composer-body] {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  & [data-composer-rail][data-composer-rail-placement="responsive"] {
+    border-radius: 0 !important;
+    border-color: transparent;
+  }
+
+  & [data-composer-utility-rail][data-composer-rail-placement="responsive"] {
+    isolation: isolate;
+    border-radius: 0 !important;
+    background: transparent !important;
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 4px 0 0;
+      pointer-events: none;
+      border: 1px solid rgb(60 242 255 / 0.44);
+      background: rgb(7 20 62 / 0.83);
+      backdrop-filter: blur(var(--p3r-card-blur)) saturate(125%);
+    }
+
+    @media (width < 640px) {
+      &::before {
+        inset: 0 0 4px;
+      }
+    }
+
+    & [data-composer-footer-responsive] {
+      padding-inline: 0 !important;
+    }
+
+    & [data-composer-utility-bar-scroll-area] {
+      background: transparent;
+    }
+
+    & button {
+      border-radius: 0 !important;
+      color: var(--p3r-white);
+    }
+
+    & button:not(:disabled):is(:hover, :focus-visible, [aria-expanded="true"]) {
+      background-color: rgb(37 112 255 / 0.28);
+      color: var(--p3r-white);
+    }
+  }
+}
+
+/* Radix dropdowns and popovers that share the floating menu surface. */
+html[data-codex-p3r="__P3R_TOKEN__"] :is(
+  [role="menu"][data-radix-menu-content], [role="dialog"][data-slot="popover-content"]
+) {
+  border: 1.5px solid var(--p3r-cyan);
+  border-radius: 0 !important;
+  background: rgb(6 18 59 / 0.92) !important;
+  color: var(--p3r-white);
+  box-shadow: 5px 5px 0 rgb(7 12 28 / 0.9) !important;
+  backdrop-filter: blur(var(--p3r-card-blur)) saturate(125%);
+
+  & :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) {
+    border-radius: 0 !important;
+  }
+
+  & :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"])
+    :is(.text-secondary, .text-tertiary) {
+    color: #b3deff;
+  }
+
+  & :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"])
+    :is([data-menu-row-content], [data-menu-row-content] > .flex.flex-col > :first-child) {
+    color: var(--p3r-white);
+  }
+
+  & :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"])
+    [data-menu-row-content] > svg:last-child {
+    color: var(--p3r-cyan);
+    opacity: 1;
+  }
+
+  & :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"])
+    :is([data-state="checked"]) {
+    color: var(--p3r-cyan);
+  }
+
+  & :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]):not(
+    [aria-disabled="true"], [data-disabled]
+  ):is(:hover, :focus-visible, [data-highlighted], [aria-checked="true"], [aria-selected="true"]) {
+    background-color: rgb(31 78 179 / 0.62) !important;
+    color: var(--p3r-white);
+  }
+}
+
+/* Scope the stronger backdrop to the native execution shell. */
+html[data-codex-p3r="__P3R_TOKEN__"] [data-testid="exec-shell-body"] > .group:has([class~="group/output"]) {
+  border: 1px solid rgb(60 242 255 / 0.60);
+  border-radius: 0 !important;
+  background: rgb(5 15 48 / max(0.82, var(--p3r-card-alpha))) !important;
+  backdrop-filter: blur(var(--p3r-card-blur)) saturate(125%);
+
+  & > .flex.flex-col > .font-sans.select-none:first-child {
+    background: rgb(3 9 30 / 0.60);
+    border-block-end: 1px solid rgb(60 242 255 / 0.18);
+    color: #b3deff;
+  }
+
+  & :is([class~="group/command"], [class~="group/output"]) .font-code {
+    color: var(--p3r-white);
+  }
+
+  & :is([class~="group/command"], [class~="group/output"]) button {
+    color: var(--p3r-white);
+  }
+}
+
 html[data-codex-p3r="__P3R_TOKEN__"] :is([role="menu"], [role="listbox"], [role="dialog"]) {
   --color-token-bg-primary: #071936;
   --color-token-main-surface-primary: #071936;
@@ -622,7 +861,7 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-ready.p3r-wm-on:not(.p3r-peek) #ag-p3r-
   touch-action: none;
   user-select: none;
   pointer-events: auto;
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease, border-color 0.16s ease;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-moon:hover {
@@ -636,11 +875,8 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-ready.p3r-wm-on:not(.p3r-peek) #ag-p3r-
   transform: none !important;
 }
 
-html[data-codex-p3r="__P3R_TOKEN__"].p3r-ready:not(.p3r-moon-on) #ag-p3r-moon,
-html[data-codex-p3r="__P3R_TOKEN__"].p3r-ready.p3r-peek #ag-p3r-moon {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  transform: translateY(-4px);
+html[data-codex-p3r="__P3R_TOKEN__"] :is(#ag-p3r-moon, #ag-p3r-pill, #ag-p3r-recall)[hidden] {
+  display: none !important;
 }
 
 :where(html[data-codex-p3r="__P3R_TOKEN__"]) .ag-p3r-moon-disc {
@@ -732,6 +968,50 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-streaming .ag-p3r-moon-sub {
   box-sizing: border-box;
 }
 
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-dock.p3r-pill-hidden {
+  pointer-events: none;
+}
+
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-recall {
+  position: fixed;
+  top: min(42%, calc(100% - 64px));
+  right: 0;
+  width: 24px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  opacity: 0.92;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  transition: opacity 0.16s ease;
+}
+
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-recall > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-left: 2px solid #3cf2ff;
+  clip-path: polygon(0 8px, 7px 0, 100% 0, 100% 100%, 0 100%);
+  background: #0628d8;
+  color: #eaf6ff;
+  font: italic 700 11px/1 'Bahnschrift', sans-serif;
+  letter-spacing: 0.12em;
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-recall:not([hidden]):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  opacity: 1;
+}
+
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-recall:not([hidden]):is(:hover, :focus-visible, [aria-expanded="true"]) > span {
+  border-left-color: var(--p3r-sp-yellow);
+}
+
 :where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-dock.p3r-dragging,
 :where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-dock.p3r-dragging #ag-p3r-pill {
   transition: none !important;
@@ -754,35 +1034,13 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-streaming .ag-p3r-moon-sub {
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease;
 }
 
-:where(html[data-codex-p3r="__P3R_TOKEN__"]) .ag-p3r-pill-face {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 38px;
-  border: 1px solid var(--p3r-cyan);
-  background: var(--p3r-cobalt);
-  color: var(--p3r-white);
-  font: 700 13px/1 var(--p3r-display-font);
-  letter-spacing: 0.06em;
-  transform: skewX(-10deg);
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-pill svg {
+  width: 74px;
+  height: 78px;
+  display: block;
+  overflow: visible;
   pointer-events: none;
-}
-
-:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-pill :is(.ag-p3r-mk-hp, .ag-p3r-mk-sp) {
-  position: absolute;
-  bottom: 13px;
-  left: 8px;
-  width: 43px;
-  height: 3px;
-  background: var(--p3r-cyan);
-  transform: skewX(-28deg);
-  pointer-events: none;
-}
-
-:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-pill .ag-p3r-mk-sp {
-  bottom: 8px;
-  left: 19px;
-  background: var(--p3r-sp-yellow);
+  user-select: none;
 }
 
 :where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-pill:hover {
@@ -847,12 +1105,34 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-streaming #ag-p3r-pill .ag-p3r-mk-sp {
   transform-origin: top left;
 }
 
-:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-dock.p3r-dock-bottom.p3r-dock-left #ag-p3r-card {
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-dock.p3r-dock-bottom.p3r-dock-left:not(.p3r-pill-hidden) #ag-p3r-card {
   transform-origin: bottom left;
+}
+
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-dock.p3r-pill-hidden #ag-p3r-card {
+  --p3r-recall-card-top: clamp(34px, 12vh, 78px);
+  position: fixed;
+  inset: var(--p3r-recall-card-top) 30px auto auto;
+  width: min(288px, calc(100vw - 40px));
+  max-height: calc(100vh - var(--p3r-recall-card-top) - 12px);
+  transform-origin: top right;
+  animation-name: agP3rCardInDown;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
 }
 
 :where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-card.open {
   display: flex;
+}
+
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-recall-hint {
+  margin: 0 0 4px;
+  color: #b3deff;
+  font-size: 11px;
+}
+
+:where(html[data-codex-p3r="__P3R_TOKEN__"]) #ag-p3r-recall-hint kbd {
+  color: #eaf6ff;
 }
 
 @keyframes agP3rCardIn {
@@ -1182,6 +1462,7 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-streaming #ag-p3r-pill .ag-p3r-mk-sp {
 @media (prefers-reduced-motion: reduce) {
   html[data-codex-p3r="__P3R_TOKEN__"] #root,
   html[data-codex-p3r="__P3R_TOKEN__"] :is([data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id], #ag-p3r-watermark, #ag-p3r-moon, #ag-p3r-pill),
+  html[data-codex-p3r="__P3R_TOKEN__"] #ag-p3r-recall,
   html[data-codex-p3r="__P3R_TOKEN__"] aside[data-app-shell-left-panel-appearance]
     [data-appearance="plain"] > [data-codex-tab-conversation-drop-target] > button,
   html[data-codex-p3r="__P3R_TOKEN__"] [data-composer-surface-variant]::before {
@@ -1192,4 +1473,110 @@ html[data-codex-p3r="__P3R_TOKEN__"].p3r-streaming #ag-p3r-pill .ag-p3r-mk-sp {
   html[data-codex-p3r="__P3R_TOKEN__"] [data-p3r-response][data-p3r-live="true"]::after {
     animation: none !important;
   }
+}
+
+/* ===== 12-06 P3R 锐利钴蓝战术底条：命令摘要 / 耗时折叠 / 系统提示（0圆角、同源钴蓝毛玻璃+硬阴影） ===== */
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="group/activity-header"] {
+  position: relative;
+  --agent-activity-summary-color: var(--p3r-white);
+  min-height: 24px;
+  min-width: 132px;
+  padding: 3px 14px 3px 10px;
+  border: 1.5px solid rgb(98 198 255 / 0.62);
+  border-inline-start: 3.5px solid var(--p3r-cyan);
+  border-radius: 0 !important;
+  background: linear-gradient(155deg, rgb(4 15 66 / calc(var(--p3r-card-alpha) * 0.85)) 0%, rgb(7 26 108 / calc(var(--p3r-card-alpha) * 0.85)) 100%);
+  box-shadow: 4px 4px 0 rgb(7 12 28 / 0.72), inset 0 1px 0 rgb(164 226 255 / 0.22);
+  -webkit-backdrop-filter: blur(var(--p3r-card-blur, 10px)) saturate(125%);
+  backdrop-filter: blur(var(--p3r-card-blur, 10px)) saturate(125%);
+  transition: none;
+}
+
+/* The tool header already paints the glass behind its status label. */
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="group/activity-header"]
+  [data-shimmer-visibility-root][role="status"] {
+  border: 0;
+  padding: 0;
+  background: transparent !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="group/activity-header"]:has([data-shimmer-visibility-root][role="status"]) {
+  border-inline-start-color: var(--p3r-sp-yellow);
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="group/activity-header"]:hover {
+  border-color: var(--p3r-cyan);
+  background: linear-gradient(155deg, rgb(6 32 140 / 0.84) 0%, rgb(4 16 74 / 0.88) 100%);
+  box-shadow: 4px 4px 0 rgb(7 12 28 / 0.84), 0 0 10px rgb(60 242 255 / 0.28);
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="group/activity-header"] span[class*="text-tertiary"] {
+  color: #dff4ff !important;
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="group/activity-header"] svg {
+  color: var(--p3r-cyan);
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="group/activity-header"] span[class*="summary-"] {
+  --agent-activity-summary-color: var(--p3r-white) !important;
+}
+
+/* 思考 / 工作耗时折叠行：P3R 凌厉斜切小标（0圆角 + 右斜切 + 悬停纯白绯红反色） */
+html[data-codex-p3r="__P3R_TOKEN__"] div.relative.min-h-lh.text-size-chat > div.text-size-chat.text-secondary > button {
+  min-width: 104px;
+  padding: 3px 18px 3px 10px;
+  border: 1.5px solid rgb(98 198 255 / 0.68);
+  border-inline-start: 3.5px solid var(--p3r-cyan);
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  color: var(--p3r-white) !important;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: linear-gradient(150deg, rgb(6 28 112 / calc(var(--p3r-card-alpha) * 0.85)) 0%, rgb(4 14 58 / calc(var(--p3r-card-alpha) * 0.85)) 100%);
+  box-shadow: inset 0 1px 0 rgb(164 226 255 / 0.24);
+  -webkit-backdrop-filter: blur(var(--p3r-card-blur, 10px)) saturate(125%);
+  backdrop-filter: blur(var(--p3r-card-blur, 10px)) saturate(125%);
+  transition: none;
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div.relative.min-h-lh.text-size-chat > div.text-size-chat.text-secondary > button:hover {
+  background: #ffffff !important;
+  color: var(--p3r-cobalt) !important;
+  border-color: var(--p3r-ink);
+  border-top: 2px solid var(--p3r-crimson-edge);
+  border-inline-start: 3.5px solid var(--p3r-cobalt);
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div.relative.min-h-lh.text-size-chat > div.text-size-chat.text-secondary > button svg {
+  color: var(--p3r-cyan);
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div.relative.min-h-lh.text-size-chat > div.text-size-chat.text-secondary > button:hover svg {
+  color: var(--p3r-cobalt);
+}
+
+/* 系统内联提示 / 限额 / 报错行：P3R 锐利钴蓝玻璃 + 标志绯红左强调边 + 硬阴影 */
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="@container/divider"] span.inline-flex.min-w-0.gap-2 {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 9px 16px 9px 14px;
+  border: 1.5px solid rgb(98 198 255 / 0.56);
+  border-inline-start: 4px solid var(--p3r-crimson-edge);
+  border-radius: 0 !important;
+  color: var(--p3r-white) !important;
+  background: linear-gradient(155deg, rgb(6 22 86 / calc(var(--p3r-card-alpha) * 0.85)) 0%, rgb(14 14 62 / calc(var(--p3r-card-alpha) * 0.85)) 100%);
+  box-shadow: 5px 5px 0 rgb(7 12 28 / 0.78), inset 0 1px 0 rgb(164 226 255 / 0.22);
+  -webkit-backdrop-filter: blur(var(--p3r-card-blur, 10px)) saturate(125%);
+  backdrop-filter: blur(var(--p3r-card-blur, 10px)) saturate(125%);
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="@container/divider"] span.inline-flex.min-w-0.gap-2 :is(span, p) {
+  color: inherit !important;
+}
+
+html[data-codex-p3r="__P3R_TOKEN__"] div[class*="@container/divider"] span.inline-flex.min-w-0.gap-2 svg {
+  color: var(--p3r-crimson-edge);
 }

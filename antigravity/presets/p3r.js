@@ -37,6 +37,7 @@
     moonHud: true,
     btnFx: true,
     btnSfx: false,
+    hideDock: false,
     panelAlpha: 0.66,
     blurPx: 12,
     peek: false
@@ -48,7 +49,7 @@
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
-        ['videoEnabled', 'chatScrim', 'sidebarGlass', 'watermark', 'moonHud', 'btnFx', 'btnSfx'].forEach((k) => {
+        ['videoEnabled', 'chatScrim', 'sidebarGlass', 'watermark', 'moonHud', 'btnFx', 'btnSfx', 'hideDock'].forEach((k) => {
           if (typeof parsed[k] === 'boolean') cfg[k] = parsed[k];
         });
         if (typeof parsed.panelAlpha === 'number' && Number.isFinite(parsed.panelAlpha)) {
@@ -239,6 +240,8 @@
     switchRowHtml('按键合成音效', 'ag-p3r-chk-btn-sfx') +
     switchRowHtml('RELOAD 建筑水印', 'ag-p3r-chk-watermark') +
     switchRowHtml('月相与状态 HUD', 'ag-p3r-chk-moon') +
+    switchRowHtml('隐藏校徽悬浮球', 'ag-p3r-chk-hide-dock') +
+    '  <div class="ag-p3r-row-hint">快捷键 Alt+Shift+P 或贴右缘唤出</div>' +
     '  <div class="ag-p3r-slider-wrap">' +
     '    <div class="ag-p3r-slider-head"><span>毛玻璃透明度</span><b id="ag-p3r-alpha-val">66%</b></div>' +
     '    <input type="range" id="ag-p3r-rng-alpha" min="0" max="' + MAX_ALPHA + '" step="0.01">' +
@@ -301,6 +304,7 @@
   const chkBtnSfx = dock.querySelector('#ag-p3r-chk-btn-sfx');
   const chkWatermark = dock.querySelector('#ag-p3r-chk-watermark');
   const chkMoon = dock.querySelector('#ag-p3r-chk-moon');
+  const chkHideDock = dock.querySelector('#ag-p3r-chk-hide-dock');
   const rngAlpha = dock.querySelector('#ag-p3r-rng-alpha');
   const rngBlur = dock.querySelector('#ag-p3r-rng-blur');
   const alphaValEl = dock.querySelector('#ag-p3r-alpha-val');
@@ -316,6 +320,15 @@
   const fxLayer = document.createElement('div');
   fxLayer.id = 'ag-p3r-fx-layer';
   fxLayer.setAttribute('aria-hidden', 'true');
+
+  /* DOCK_RECALL_1207：校徽隐身后的右缘召回拉片（平时 6px 隐形热区） */
+  const edgeTab = document.createElement('div');
+  edgeTab.id = 'ag-p3r-edge-tab';
+  edgeTab.className = 'notranslate';
+  edgeTab.setAttribute('translate', 'no');
+  edgeTab.setAttribute('role', 'button');
+  edgeTab.setAttribute('aria-label', '召唤 P3R TACTICS 面板（Alt+Shift+P）');
+  edgeTab.innerHTML = '<span class="ag-p3r-edge-tab-mark">P3R</span>';
 
   function fireSynthVoice(ac, type, fStart, fEnd, t0, dur, peakGain) {
     const osc = ac.createOscillator();
@@ -437,7 +450,15 @@
   }
 
   function onDocKeyDown(e) {
-    if (destroyed || e.key !== 'Escape') return;
+    if (destroyed) return;
+    const isP = e.code === 'KeyP' || (typeof e.key === 'string' && e.key.toLowerCase() === 'p');
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && isP) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleCardByRecall();
+      return;
+    }
+    if (e.key !== 'Escape') return;
     if (cfg.peek) {
       cfg.peek = false;
       syncConfigToDom();
@@ -546,6 +567,7 @@
     html.classList.toggle('p3r-btn-fx', !!cfg.btnFx);
     html.classList.toggle('p3r-peek', !!cfg.peek);
     html.classList.toggle('p3r-sidebar-glass-off', !cfg.sidebarGlass);
+    html.classList.toggle('p3r-dock-hidden', !!cfg.hideDock);
 
     html.style.setProperty('--p3r-card-alpha', cfg.panelAlpha.toFixed(2));
     html.style.setProperty('--p3r-card-blur', cfg.blurPx + 'px');
@@ -560,6 +582,7 @@
     chkBtnSfx.checked = !!cfg.btnSfx;
     chkWatermark.checked = !!cfg.watermark;
     chkMoon.checked = !!cfg.moonHud;
+    chkHideDock.checked = !!cfg.hideDock;
     rngAlpha.value = String(cfg.panelAlpha);
     rngBlur.value = String(cfg.blurPx);
     alphaValEl.textContent = Math.round(cfg.panelAlpha * 100) + '%';
@@ -570,6 +593,7 @@
 
     syncThemeFilter();
     syncVideoPlayback();
+    updateEdgeTab();
   }
 
   // --------------------------------------------------------------------------
@@ -607,19 +631,22 @@
     } else {
       dock.style.removeProperty('left');
       dock.style.setProperty('top', '78px', 'important');
-      dock.style.setProperty('right', '20px', 'important');
-      applyDockPopupDirection(window.innerWidth - 20 - 74, 78);
+      dock.style.setProperty('right', rightSafeInset() + 'px', 'important');
+      applyDockPopupDirection(window.innerWidth - rightSafeInset() - 74, 78);
     }
+    avoidPane(dock);
   }
 
   function positionMoonWidget() {
     if (destroyed || !moonEl.isConnected) return;
+    if (!visiblePaneRect()) moonEl.style.removeProperty('display');
     if (customPos.moon) {
       const r = moonEl.getBoundingClientRect();
       const c = clampCoords(customPos.moon.left, customPos.moon.top, r.width || 136, r.height || 30);
       moonEl.style.setProperty('left', c.left + 'px', 'important');
       moonEl.style.setProperty('top', c.top + 'px', 'important');
       moonEl.style.setProperty('right', 'auto', 'important');
+      avoidPane(moonEl);
       return;
     }
     moonEl.style.removeProperty('left');
@@ -633,11 +660,13 @@
         const topPx = Math.max(TITLE_OFFSET + 3, Math.round(hr.top + (hr.height - (moonEl.offsetHeight || 28)) / 2));
         moonEl.style.setProperty('top', topPx + 'px', 'important');
         moonEl.style.setProperty('right', rightPx + 'px', 'important');
+        avoidPane(moonEl);
         return;
       }
     }
     moonEl.style.setProperty('top', '35px', 'important');
-    moonEl.style.setProperty('right', '112px', 'important');
+    moonEl.style.setProperty('right', Math.max(112, rightSafeInset() + 92) + 'px', 'important');
+    avoidPane(moonEl);
   }
 
   function makeWidgetDraggable(handleEl, targetEl, posKey, onTap) {
@@ -722,6 +751,61 @@
     if (dockOpen) positionDockWidget();
   }
 
+  /* DOCK_RECALL_1207：卡片弹出时保证落在安全可见区，并且不压内置浏览器 */
+  function ensureCardInView() {
+    if (!dock.isConnected) return false;
+    const pane = visiblePaneRect();
+    const card = cardEl.getBoundingClientRect();
+    if (card.width < 2 || card.height < 2) return false;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const outside =
+      card.left < 4 || card.right > vw - 4 || card.top < TITLE_OFFSET + 2 || card.bottom > vh - 4;
+    const hitPane = pane
+      ? card.right > pane.left - 4 && card.left < pane.right && card.bottom > pane.top && card.top < pane.bottom
+      : false;
+    if (!outside && !hitPane) return false;
+    const anchorLeft = pane
+      ? Math.max(4, Math.round(pane.left - 74 - 14))
+      : Math.max(4, Math.round(vw - 74 - 20));
+    customPos.dock = clampCoords(anchorLeft, 78, 74, 78);
+    saveCustomPos();
+    positionDockWidget();
+    return true;
+  }
+
+  function updateEdgeTab() {
+    if (!edgeTab || destroyed) return;
+    const pane = visiblePaneRect();
+    const right = pane ? Math.max(0, Math.round(window.innerWidth - pane.left)) : 0;
+    edgeTab.style.setProperty('right', right + 'px', 'important');
+  }
+
+  function ensureEdgeTabMounted() {
+    if (destroyed || !document.body) return;
+    if (!edgeTab.isConnected) document.body.appendChild(edgeTab);
+    updateEdgeTab();
+  }
+
+  function toggleCardByRecall() {
+    if (destroyed) return;
+    if (dockOpen) {
+      setDockExpanded(false);
+      if (edgeTab) edgeTab.classList.remove('p3r-edge-peek');
+      playP3rTone('close');
+      return;
+    }
+    if (cfg.hideDock) {
+      customPos.dock = null;
+      saveCustomPos();
+    }
+    positionDockWidget();
+    setDockExpanded(true);
+    ensureCardInView();
+    if (edgeTab) edgeTab.classList.remove('p3r-edge-peek');
+    playP3rTone('open');
+  }
+
   // --------------------------------------------------------------------------
   // 8. Readiness, Bounding, Splash Gating & Video Handoff
   // --------------------------------------------------------------------------
@@ -729,10 +813,62 @@
     return !!document.querySelector(READY_SELECTOR);
   }
 
+
+  // --- 12-07 内置浏览器分屏：让壁纸/水印只铺左侧聊天区，绝不盖浏览器视口 ---
+  /* PANE_SEL_1207 */
+  const PANE_SEL = '[data-testid="builtin-browser-pane"]';
+  function visiblePaneRect() {
+    try {
+      const p = document.querySelector(PANE_SEL);
+      if (!p) return null;
+      const s = getComputedStyle(p);
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity || '1') === 0) return null;
+      const r = p.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return null;
+      if (r.right <= 1 || r.left >= window.innerWidth - 1 || r.bottom <= 1 || r.top >= window.innerHeight - 1) return null;
+      return r;
+    } catch (_) { return null; }
+  }
+
+  // 让悬浮小件（月相/校徽）避让内置浏览器视口，实在没位置就暂时隐藏
+  function avoidPane(el) {
+    if (!el || !el.isConnected) return;
+    const pane = visiblePaneRect();
+    if (!pane) { el.style.removeProperty('display'); return; }
+    const r = el.getBoundingClientRect();
+    const overlapX = r.right > pane.left - 8 && r.left < pane.right + 8;
+    const overlapY = r.bottom > pane.top - 8 && r.top < pane.bottom + 8;
+    if (!(overlapX && overlapY)) { el.style.removeProperty('display'); return; }
+    const desiredLeft = Math.round(pane.left - r.width - 10);
+    if (desiredLeft < 4) { el.style.setProperty('display', 'none', 'important'); return; }
+    el.style.removeProperty('display');
+    el.style.setProperty('left', desiredLeft + 'px', 'important');
+    el.style.setProperty('right', 'auto', 'important');
+  }
+
+  function rightSafeInset() {
+    const pane = visiblePaneRect();
+    if (!pane) return 20;
+    const inset = Math.round(window.innerWidth - pane.left + 12);
+    return Math.max(20, inset);
+  }
+
   function updateDims() {
     const main = document.querySelector('[data-main-content-body="true"]');
-    const left = main ? Math.max(0, Math.round(main.getBoundingClientRect().left)) : 0;
-    const w = Math.max(1, window.innerWidth - left);
+    const baseLeft = main ? Math.max(0, Math.round(main.getBoundingClientRect().left)) : 0;
+    // 内置浏览器分屏时：把铺开区域裁到聊天侧，浏览器视口整块让出来
+    let x0 = baseLeft;
+    let x1 = window.innerWidth;
+    const pane = visiblePaneRect();
+    if (pane) {
+      const pL = Math.max(0, Math.round(pane.left));
+      const pR = Math.min(window.innerWidth, Math.round(pane.right));
+      if (pL > baseLeft + 60) x1 = pL;               // 浏览器在右
+      else if (pR < window.innerWidth - 60) x0 = pR; // 浏览器在左
+      else x1 = baseLeft;                            // 浏览器占满，壁纸收成 0 宽
+    }
+    const left = x0;
+    const w = Math.max(0, x1 - x0);
     const h = Math.max(1, window.innerHeight - TITLE_OFFSET);
     [container, watermark].forEach((el) => {
       el.style.setProperty('left', left + 'px', 'important');
@@ -744,6 +880,7 @@
     state.height = h;
     positionDockWidget();
     positionMoonWidget();
+    updateEdgeTab();
   }
 
   function syncVideoPlayback() {
@@ -907,6 +1044,7 @@
     if (!moonEl.isConnected) document.body.appendChild(moonEl);
     if (!dock.isConnected) document.body.appendChild(dock);
     if (!fxLayer.isConnected) document.body.appendChild(fxLayer);
+    if (!edgeTab.isConnected) document.body.appendChild(edgeTab);
 
     if (!readyObserver && typeof MutationObserver === 'function' && document.documentElement) {
       readyObserver = new MutationObserver(scheduleDomSync);
@@ -935,6 +1073,25 @@
     playP3rTone('click');
   });
 
+  function onEdgeTabDown(e) {
+    e.stopPropagation();
+  }
+  function onEdgeTabEnter() {
+    edgeTab.classList.add('p3r-edge-peek');
+  }
+  function onEdgeTabLeave() {
+    if (!dockOpen) edgeTab.classList.remove('p3r-edge-peek');
+  }
+  function onEdgeTabClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleCardByRecall();
+  }
+  edgeTab.addEventListener('pointerdown', onEdgeTabDown);
+  edgeTab.addEventListener('pointerenter', onEdgeTabEnter);
+  edgeTab.addEventListener('pointerleave', onEdgeTabLeave);
+  edgeTab.addEventListener('click', onEdgeTabClick);
+
   function bindSwitch(el, key) {
     el.addEventListener('change', () => {
       cfg[key] = !!el.checked;
@@ -950,6 +1107,7 @@
   bindSwitch(chkBtnSfx, 'btnSfx');
   bindSwitch(chkWatermark, 'watermark');
   bindSwitch(chkMoon, 'moonHud');
+  bindSwitch(chkHideDock, 'hideDock');
 
   rngAlpha.addEventListener('input', () => {
     const v = parseFloat(rngAlpha.value);
@@ -1075,14 +1233,18 @@
       try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {}
     });
     const html = document.documentElement;
-    ['p3r-ready', 'p3r-wm-on', 'p3r-moon-on', 'p3r-btn-fx', 'p3r-peek', 'p3r-streaming', 'p3r-sidebar-glass-off'].forEach((c) => {
+    ['p3r-ready', 'p3r-wm-on', 'p3r-moon-on', 'p3r-btn-fx', 'p3r-peek', 'p3r-streaming', 'p3r-sidebar-glass-off', 'p3r-dock-hidden'].forEach((c) => {
       html.classList.remove(c);
     });
     ['--p3r-card-alpha', '--p3r-card-blur', '--p3r-sidebar-alpha', '--p3r-sidebar-blur'].forEach((p) => {
       html.style.removeProperty(p);
     });
     document.querySelectorAll('[data-p3r-live]').forEach((el) => el.removeAttribute('data-p3r-live'));
-    [container, watermark, dock, moonEl, fxLayer].forEach((el) => {
+    edgeTab.removeEventListener('pointerdown', onEdgeTabDown);
+    edgeTab.removeEventListener('pointerenter', onEdgeTabEnter);
+    edgeTab.removeEventListener('pointerleave', onEdgeTabLeave);
+    edgeTab.removeEventListener('click', onEdgeTabClick);
+    [container, watermark, dock, moonEl, fxLayer, edgeTab].forEach((el) => {
       if (el && el.parentNode) el.parentNode.removeChild(el);
     });
     if (audioCtx && typeof audioCtx.close === 'function') {

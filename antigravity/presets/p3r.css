@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Persona 3 Reload (P3R) Visual Overhaul for Antigravity
    Art Direction: P3R Reload Signature (MIT visual tokens adapted from ytsu-ki/dsh-p3r-ui)
    Palette: Ink (#070C1C) / Cobalt (#0628D8) / Electric Cyan (#3CF2FF) / Crimson Accent (#FF175A) / Pure White
@@ -1317,4 +1317,233 @@ html.p3r-streaming #ag-p3r-pill .ag-p3r-mk-sp {
 @keyframes agP3rShardFly {
   0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
   100% { opacity: 0; transform: translate(var(--tx, 22px), var(--ty, -18px)) rotate(var(--rot, 90deg)) scale(0.15); }
+}
+
+/* ==========================================================================
+   P3R 路 鍥剧墖棰勮鐏 / 灞傜骇璁╀綅锛?026-12-06 琛ヤ竵锛?   渚濇嵁 CDP 瀹炴祴鐪熷疄 DOM锛?   - 閬僵锛歞iv.absolute.inset-0.animate-backdropFadeIn.bg-black/45.z-[5000]
+   - 寮瑰眰锛歞iv.absolute.inset-0.flex.flex-col.text-white.animate-modalFadeIn.z-[5000]
+   - 澶у浘锛歞iv.animate-modalFadeIn img.select-none.object-contain锛堝疄娴?1024x628锛?   - 宸ュ叿鏍忥細div.fixed.top-0.right-0.flex.items-center.justify-end.gap-0.5.pr-2锛坺 9000锛屽湪寮瑰眰鍐咃級
+   - P3R 鎮诞灞傦細#ag-p3r-fx-layer 2147483020 / #ag-p3r-dock 2147483000 / #ag-p3r-moon 2147482985
+   闂锛氬脊灞?z=5000 杩滀綆浜?P3R 鎮诞灞?鈫?鏈堢浉 HUD 涓庢牎寰藉帇浣忓彸涓婅澶嶅埗/涓嬭浇/鍏抽棴銆?   鍋氭硶锛氭妸寮瑰眰鎶埌 P3R 鎮诞灞備箣涓婏紙涓嶇浠讳綍 P3R 缁勪欢鏈韩鐨?z锛夛紝骞跺湪棰勮鎵撳紑鏃惰鎮诞灞傝浣嶃€?   ========================================================================== */
+
+/* 1) 仅命中图片预览灯箱的遮罩（有兄弟 div.animate-modalFadeIn 且含预览大图时），绝不误伤设置等其他弹窗 */
+div.animate-backdropFadeIn:has(~ div.animate-modalFadeIn:has(img.select-none.object-contain)),
+div.animate-modalFadeIn:has(img.select-none.object-contain) ~ div.animate-backdropFadeIn {
+  /* 轻透 P3R 蓝玻璃：让底层壁纸柔和透光，但大图仍清晰分层（哥哥 12-06 拍板） */
+  background: rgba(4, 14, 42, 0.54) !important;
+  backdrop-filter: blur(8px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(120%) !important;
+  z-index: 2147483500 !important;
+}
+
+/* 2) 仅图片预览弹层压过 P3R 悬浮层，避免误抬其他弹窗 */
+div.animate-modalFadeIn:has(img.select-none.object-contain) {
+  z-index: 2147483501 !important;
+}
+
+/* 3) 棰勮鍥撅細浜潚纭竟妗?+ 纭槾褰憋紝涓€鐪煎拰鑳屾櫙鍒嗗眰 */
+div.animate-modalFadeIn img.select-none.object-contain {
+  border: 2px solid #3CF2FF !important;
+  border-radius: 3px !important;
+  background: #04091C !important;
+  box-shadow:
+    0 0 0 1px rgba(7, 12, 28, 0.95),
+    0 0 22px rgba(60, 242, 255, 0.55),
+    0 26px 64px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* 4) 鍙充笂瑙掑伐鍏锋爮锛堝鍒?涓嬭浇/鍏抽棴锛夊啀鎶竴灞傦紝纭繚姘歌繙鐐瑰緱鍒?*/
+div.animate-modalFadeIn div.fixed.top-0.right-0 {
+  z-index: 2147483550 !important;
+}
+div.animate-modalFadeIn div.fixed.top-0.right-0 button,
+div.animate-modalFadeIn div.fixed.top-0.right-0 a {
+  background: rgba(4, 12, 32, 0.72) !important;
+  border: 1px solid rgba(60, 242, 255, 0.55) !important;
+  border-radius: 6px !important;
+  color: #EAF6FF !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+}
+div.animate-modalFadeIn div.fixed.top-0.right-0 button:hover,
+div.animate-modalFadeIn div.fixed.top-0.right-0 a:hover {
+  background: rgba(60, 242, 255, 0.18) !important;
+  border-color: #3CF2FF !important;
+}
+
+/* 5) 棰勮鎵撳紑鏃讹紝P3R 鎮诞灞傦紙鏈堢浉 / 鏍″窘 Dock锛夎浣嶏紝鍒í鍒囨寜閽?*/
+html:has(div.animate-modalFadeIn) #ag-p3r-moon,
+html:has(div.animate-modalFadeIn) #ag-p3r-dock {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.16s ease-out !important;
+}
+
+/* 6) 棰勮澶撮儴宸ュ叿鎸夐挳锛堝疄娴嬶細div.animate-modalFadeIn > div.flex.h-14 > 3 涓?round-full 鎸夐挳锛?   浣嶇疆 x鈮?090/1134/1178锛寉=8锛?0x40 鈥斺€?姝ｅソ鏄師鍏堣鏈堢浉鍘嬩綇鐨勯偅涓変釜 */
+div.animate-modalFadeIn div.flex.h-14.shrink-0.items-center.justify-end button {
+  background: rgba(6, 18, 46, 0.92) !important;
+  border: 1px solid rgba(60, 242, 255, 0.60) !important;
+  color: #EAF6FF !important;
+  box-shadow: 0 0 0 1px rgba(7, 12, 28, 0.9), 0 4px 14px rgba(0, 0, 0, 0.55) !important;
+  transition: background 0.14s ease-out, border-color 0.14s ease-out, transform 0.14s ease-out !important;
+}
+div.animate-modalFadeIn div.flex.h-14.shrink-0.items-center.justify-end button:hover {
+  background: rgba(60, 242, 255, 0.22) !important;
+  border-color: #3CF2FF !important;
+  transform: translateY(-1px) !important;
+}
+div.animate-modalFadeIn div.flex.h-14.shrink-0.items-center.justify-end button:focus-visible {
+  outline: 2px solid #3CF2FF !important;
+  outline-offset: 2px !important;
+}
+
+/* ===== 12-06 思考 / 正在工作 条（P3R 铁律版 · 卡片内外分治） ===== */
+/* ① 卡片外裸飘在壁纸上的「正在工作」：0 圆角 + 右侧斜切 + 轻透钴蓝玻璃 + SP 黄左条 */
+[data-testid="agent-loading"] {
+  position: relative;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2px 0;
+  padding: 4px 18px 4px 10px !important;
+  border: 2px solid rgba(98, 198, 255, 0.68) !important;
+  border-left: 4px solid #f4e818 !important;
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  background: linear-gradient(180deg,
+      rgba(6, 28, 112, calc(var(--p3r-card-alpha, 0.66) * 0.85)) 0%,
+      rgba(4, 14, 58, calc(var(--p3r-card-alpha, 0.66) * 0.92)) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(120, 236, 255, 0.16), 0 1px 8px rgba(3, 10, 30, 0.35) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+  backdrop-filter: blur(10px) saturate(125%);
+  color: #ffffff !important;
+  transition: none !important;
+}
+
+[data-testid="agent-loading"] span,
+[data-testid="agent-loading"] .animate-shimmer-text {
+  color: #ffffff !important;
+}
+
+[data-testid="agent-loading"] .tabular-nums,
+[data-testid="agent-loading"] [class*="text-muted-foreground"] {
+  color: #cfe9ff !important;
+}
+
+/* ② 已经在助手消息大卡（[data-testid="agent-response"]）里面时：
+   不画第二层框 —— 底色/边框/斜切/模糊/padding 全去掉，只留高对比亮字 */
+[data-testid="agent-response"] [data-testid="agent-loading"] {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+  align-self: auto;
+  color: #ffffff !important;
+  transition: none !important;
+}
+
+[data-testid="agent-response"] [data-testid="agent-loading"] span,
+[data-testid="agent-response"] [data-testid="agent-loading"] .animate-shimmer-text {
+  color: #ffffff !important;
+}
+
+/* ③ 卡片内同类行（如「已思考 Ns」）：同样只保文字，不做框 */
+div:has(> span.animate-shimmer-text):not([data-testid="agent-loading"]) {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #eaf6ff !important;
+  transition: none !important;
+}
+
+div:has(> span.animate-shimmer-text):not([data-testid="agent-loading"]) > span {
+  color: #eaf6ff !important;
+}
+
+
+/* ---------- 22. 校徽隐身 + 右缘召回拉片（12-07） ---------- */
+.ag-p3r-row-hint {
+  margin: 2px 2px 6px;
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  color: rgba(174, 214, 255, 0.72);
+}
+
+html.p3r-dock-hidden #ag-p3r-pill {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html.p3r-dock-hidden #ag-p3r-dock {
+  pointer-events: none !important;
+}
+
+html.p3r-dock-hidden #ag-p3r-dock #ag-p3r-card {
+  pointer-events: auto !important;
+}
+
+#ag-p3r-edge-tab {
+  display: none;
+  position: fixed;
+  top: 42%;
+  right: 0;
+  width: 24px;
+  height: 64px;
+  z-index: 2147483010;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.92;
+  cursor: pointer;
+  border-radius: 0;
+  border: 1.5px solid rgba(98, 198, 255, 0.68);
+  border-right: 0;
+  border-left: 2.5px solid #3cf2ff;
+  background: linear-gradient(90deg, rgba(6, 40, 216, 0.94) 0%, rgba(4, 14, 58, 0.96) 100%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(8px) saturate(120%);
+  box-shadow: 0 0 12px rgba(60, 242, 255, 0.2);
+  transition: none !important;
+}
+
+html.p3r-dock-hidden #ag-p3r-edge-tab {
+  display: flex;
+}
+
+html.p3r-peek #ag-p3r-edge-tab {
+  display: none !important;
+}
+
+#ag-p3r-edge-tab:hover,
+#ag-p3r-edge-tab.p3r-edge-peek {
+  opacity: 1;
+  width: 28px;
+  border-left-color: #f4e818 !important;
+  box-shadow: 0 0 18px rgba(244, 232, 24, 0.34), 0 0 10px rgba(60, 242, 255, 0.3);
+}
+
+#ag-p3r-edge-tab .ag-p3r-edge-tab-mark {
+  writing-mode: vertical-rl;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  color: #eaf6ff;
+  opacity: 0.92;
+  font-weight: 700;
+}
+
+#ag-p3r-edge-tab:hover .ag-p3r-edge-tab-mark,
+#ag-p3r-edge-tab.p3r-edge-peek .ag-p3r-edge-tab-mark {
+  opacity: 1;
+  color: #ffffff;
 }

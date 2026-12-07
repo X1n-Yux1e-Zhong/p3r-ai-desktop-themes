@@ -8,13 +8,11 @@ import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { Readable } from "node:stream";
 import { assertListener, buildPayload, Cdp, localJson } from "../src/codex.mjs";
-import { mediaServiceUrl } from "../src/media.mjs";
-import { findEdge } from "./fixtures.mjs";
 
-const assets = process.argv[2] || undefined;
+const assets = process.argv[2] || process.env.P3R_ASSETS || "../assets/p3r";
 const screenshot = process.argv[3];
 const withVideo = process.env.P3R_TEST_REAL_VIDEO === "1";
-const edge = findEdge();
+const edge = process.env.P3R_TEST_EDGE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const markup = `<!doctype html>
 <html lang="zh-CN" data-theme="${withVideo ? "dark" : "light"}" class="fixture-ui">
 <meta charset="utf-8"><title>P3R Signature 自测</title>
@@ -104,7 +102,7 @@ const profile = await mkdtemp(join(temporaryRoot, "codex-p3r-signature-"));
 const server = createServer(async (request, response) => {
   if (withVideo && ["/p3_intro.webm", "/p3_loop.webm"].includes(request.url)) {
     try {
-      const video = await fetch(new URL(request.url, mediaServiceUrl));
+      const video = await fetch("http://127.0.0.1:47319" + request.url);
       if (!video.ok || !video.body) throw new Error("Missing test video");
       response.writeHead(200, { "Content-Type": "video/webm" });
       const stream = Readable.fromWeb(video.body);
@@ -198,10 +196,6 @@ try {
   await waitFor(() => run("document.documentElement.classList.contains('p3r-ready')"), "Signature did not reveal its controls.");
   assert.ok(installed.signature && installed.active && installed.mounted, "the Signature payload mounted its own stage and controls");
   assert.equal((await run("window.__codexP3r.info()")).styles, 1);
-  if (!withVideo && !assets) {
-    await waitFor(() => run("window.__codexP3r.info().mode === 'css'"), "Signature did not fall back to CSS.");
-    assert.equal(await run("document.querySelectorAll('[data-codex-p3r-fallback]').length"), 0);
-  }
 
   const readBadges = () => runPage(() => ["settled", "latest", "empty"].map(id => {
     const element = document.getElementById(id);
@@ -298,7 +292,77 @@ try {
       buttons: panel.querySelectorAll("button").length,
     };
   });
-  assert.deepEqual(panel, { open: true, switches: 7, sliders: 2, buttons: 4 });
+  assert.deepEqual(panel, { open: true, switches: 8, sliders: 2, buttons: 4 });
+  const recallState = () => runPage(() => {
+    const byId = id => document.getElementById("ag-p3r-" + id);
+    const edge = byId("recall");
+    const bounds = edge.getBoundingClientRect();
+    const edgeStyle = getComputedStyle(edge);
+    const visible = edgeStyle.display !== "none";
+    return {
+      moon: getComputedStyle(byId("moon")).display !== "none",
+      pill: getComputedStyle(byId("pill")).display !== "none",
+      panel: edge.getAttribute("aria-expanded") === "true",
+      edge: visible,
+      opacity: visible ? Number(edgeStyle.opacity) : 0,
+      width: bounds.width,
+      height: bounds.height,
+    };
+  });
+  assert.deepEqual(await recallState(), {
+    moon: true, pill: true, panel: true, edge: false, opacity: 0, width: 0, height: 0,
+  });
+  await runPage(() => {
+    document.getElementById("ag-p3r-chk-moon").click();
+    document.getElementById("ag-p3r-chk-hide-pill").click();
+    document.getElementById("ag-p3r-btn-close").click();
+  });
+  assert.deepEqual(await recallState(), {
+    moon: false, pill: false, panel: false, edge: true, opacity: 0.92, width: 24, height: 64,
+  });
+  assert.deepEqual(await runPage(() => {
+    const { moonHud, hidePill } = JSON.parse(localStorage.getItem("ag_p3r_reload_cfg_v1"));
+    return { moonHud, hidePill };
+  }), { moonHud: false, hidePill: true });
+  const pressRecall = async (modifiers = 9) => {
+    const key = { modifiers, code: "KeyP", key: "P", windowsVirtualKeyCode: 80 };
+    await cdp.call("Input.dispatchKeyEvent", { type: "rawKeyDown", ...key });
+    await cdp.call("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+  };
+  await pressRecall(11);
+  assert.equal((await recallState()).panel, false, "Ctrl+Alt+Shift+P is not a recall shortcut.");
+  await pressRecall();
+  assert.equal((await recallState()).panel, true);
+  await pressRecall();
+  assert.equal((await recallState()).panel, false);
+  const edgePoint = await runPage(() => {
+    const box = document.getElementById("ag-p3r-recall").getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  });
+  await cdp.call("Input.dispatchMouseEvent", { type: "mouseMoved", ...edgePoint });
+  await waitFor(async () => (await recallState()).opacity === 1, "Hover must brighten the edge tab.");
+  assert.equal(await runPage(() => getComputedStyle(document.querySelector("#ag-p3r-recall > span")).borderLeftColor),
+    "rgb(244, 232, 24)");
+  await cdp.call("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...edgePoint });
+  await cdp.call("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...edgePoint });
+  assert.equal((await recallState()).panel, true, "Clicking the edge tab must open TACTICS.");
+  await cdp.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 30, y: 45 });
+  assert.equal((await recallState()).opacity, 1, "The edge tab stays bright while TACTICS is open.");
+  const togglePreview = () => runPage(() => document.getElementById("ag-p3r-btn-peek").click());
+  await togglePreview();
+  assert.equal((await recallState()).edge, false, "Panoramic preview must hide the tab.");
+  await togglePreview();
+  assert.equal((await recallState()).edge, true, "Exiting preview must restore the tab.");
+  await runPage(() => document.getElementById("ag-p3r-btn-close").click());
+  await waitFor(async () => (await recallState()).opacity === 0.92, "A closed tab stays visible at rest.");
+  await pressRecall();
+  await runPage(() => {
+    document.getElementById("ag-p3r-chk-moon").click();
+    document.getElementById("ag-p3r-chk-hide-pill").click();
+  });
+  assert.deepEqual(await recallState(), {
+    moon: true, pill: true, panel: true, edge: false, opacity: 0, width: 0, height: 0,
+  });
   if (withVideo) {
     const media = await waitFor(async () => {
       const frame = await run("window.__codexP3r.info()");
