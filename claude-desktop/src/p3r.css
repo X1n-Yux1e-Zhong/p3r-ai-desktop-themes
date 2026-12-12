@@ -526,62 +526,91 @@ html.cds-root.cds-root.p3r-ready :is([data-ask-user-question], [data-approval-ca
 html.cds-root.cds-root[data-mode="light"].p3r-ready :is([data-ask-user-question], [data-approval-card-root], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) *:not(pre):not(pre *):not(code):not(button):not(button *):not([role="button"]):not([role="button"] *):not([data-cds="Button"]):not([data-cds="Button"] *):not([data-cds="SplitDropdownButton"]):not([data-cds="SplitDropdownButton"] *) {
   color: #061A3A !important;
 }
-/* 审批/提问卡内 Primary 主按钮（含 SplitDropdownButton 如「始终允许」）防白底白字 + P3R 高对比锐角 */
-html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary), [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) button[data-cds="Button"]) {
+/* 审批/提问卡的独立 Primary 按钮。 */
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary):not(:where([data-cds="SplitDropdownButton"] *)) {
   color: #040d22 !important;
   border-radius: 0 !important;
   font-weight: 700 !important;
 }
-html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary), [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) button[data-cds="Button"]) *:not([data-cds-part="paint"]) {
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary):not(:where([data-cds="SplitDropdownButton"] *)) *:not([data-cds-part="paint"]) {
   color: #040d22 !important;
 }
-html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary), [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) button[data-cds="Button"]) [data-cds-part="paint"] {
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary):not(:where([data-cds="SplitDropdownButton"] *)) [data-cds-part="paint"] {
   background-color: #ffffff !important;
   border-radius: 0 !important;
 }
-html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary):hover, [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) button[data-cds="Button"]:hover, [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) button[data-cds="Button"][aria-expanded="true"]) [data-cds-part="paint"] {
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary):not(:where([data-cds="SplitDropdownButton"] *)):hover [data-cds-part="paint"] {
   background-color: #3cf2ff !important;
 }
-html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) {
-  border-radius: 0 !important;
+/* 分体主按钮由外壳绘制一层共用底色，原生 seam 节点保留细分割线。 */
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) {
+  background: #3cf2ff !important;
+  color: #040d22 !important;
   border: 1.5px solid #3cf2ff !important;
+  border-radius: 0 !important;
   box-shadow: 2.5px 2.5px 0 rgba(4,10,28,0.78) !important;
 }
-html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary), [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) button[data-cds="Button"]) :is([data-cds="Shortcut"], kbd) {
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary):is(:hover, [aria-expanded="true"], [data-popup-open], :has([aria-expanded="true"])) {
+  background: #8df5ff !important;
+  border-color: #8df5ff !important;
+}
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > :is(button, [data-cds-segment], [aria-hidden="true"]:has(> [data-cds-seam-line])),
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > [data-cds-segment] button,
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > :is(button, [data-cds-segment]) [data-cds-part="paint"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > button,
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > [data-cds-segment] button {
+  color: #040d22 !important;
+  font-weight: 700 !important;
+}
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > :is(button, [data-cds-segment]) button :not([data-cds-part="paint"]),
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > button :not([data-cds-part="paint"]) {
+  color: #040d22 !important;
+}
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > [aria-hidden="true"] > [data-cds-seam-line] {
+  background: rgba(4,13,34,0.24) !important;
+  opacity: 1 !important;
+}
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > button:focus-visible,
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > [data-cds-segment] button:focus-visible {
+  outline: 2px solid #040d22 !important;
+  outline-offset: -3px !important;
+}
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-primary):not(:where([data-cds="SplitDropdownButton"] *)) :is([data-cds="Shortcut"], kbd),
+html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"]) [data-cds="SplitDropdownButton"]:has(.bg-fill-primary) > :is(button, [data-cds-segment]) :is([data-cds="Shortcut"], kbd) {
   color: #040d22 !important;
   background: rgba(4,13,34,0.12) !important;
   border-color: rgba(4,13,34,0.28) !important;
 }
 /* 审批/提问卡内 Secondary 次按钮（如「拒绝」）清晰深蓝 P3R 样式 */
 html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-secondary), [data-cds="SplitDropdownButton"]:has(.bg-fill-secondary) button[data-cds="Button"]) {
+  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-secondary), [data-cds="SplitDropdownButton"]:has(.bg-fill-secondary):not(:has(.bg-fill-primary)) button[data-cds="Button"]) {
   color: #EAF6FF !important;
   border-radius: 0 !important;
 }
 html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-secondary), [data-cds="SplitDropdownButton"]:has(.bg-fill-secondary) button[data-cds="Button"]) *:not([data-cds-part="paint"]) {
+  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-secondary), [data-cds="SplitDropdownButton"]:has(.bg-fill-secondary):not(:has(.bg-fill-primary)) button[data-cds="Button"]) *:not([data-cds-part="paint"]) {
   color: #EAF6FF !important;
 }
 html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-secondary), [data-cds="SplitDropdownButton"]:has(.bg-fill-secondary) button[data-cds="Button"]) [data-cds-part="paint"] {
+  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-secondary), [data-cds="SplitDropdownButton"]:has(.bg-fill-secondary):not(:has(.bg-fill-primary)) button[data-cds="Button"]) [data-cds-part="paint"] {
   background-color: rgba(8,26,82,0.92) !important;
   border: 1px solid rgba(60,242,255,0.45) !important;
   border-radius: 0 !important;
 }
 html.cds-root.cds-root.p3r-ready :is([data-approval-card-root], [data-approval-prompt], .epitaxy-approval-card, [data-ask-user-question], [data-ask-user-input-banner], [data-question-stop], [data-cds="AskUserQuestion"])
-  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-secondary):hover, [data-cds="SplitDropdownButton"]:has(.bg-fill-secondary) button[data-cds="Button"]:hover) [data-cds-part="paint"] {
+  :is(button[data-cds="Button"]:has([data-cds-part="paint"].bg-fill-secondary):hover, [data-cds="SplitDropdownButton"]:has(.bg-fill-secondary):not(:has(.bg-fill-primary)) button[data-cds="Button"]:hover) [data-cds-part="paint"] {
   background-color: rgba(14,48,136,0.96) !important;
   border-color: #3cf2ff !important;
 }
 /* 清理审批卡外层 dock 纯黑宽条与三层套框，由 [data-approval-card-root] 绘制唯一一张 P3R 卡片 */
 html.cds-root.cds-root.p3r-ready [data-testid="rail-composer-dock"],
 html.cds-root.cds-root.p3r-ready [data-chat-rail-dock],
+html.cds-root.cds-root.p3r-ready :is([data-cds-dock-card], [data-cds-dock-item], [data-composer-block-stack], [data-composer-banner-layer]):has([data-approval-card-root]),
 html.cds-root.cds-root.p3r-ready [data-approval-dock],
 html.cds-root.cds-root.p3r-ready [data-approval-hotkey-scope],
 html.cds-root.cds-root.p3r-ready [data-approval-hotkey-scope] > .bg-page,
@@ -599,6 +628,13 @@ html.cds-root.cds-root.p3r-ready [data-approval-card-root] [data-surface="sideba
 }
 html.cds-root.cds-root.p3r-ready [data-approval-prompt]:has([data-approval-card-root]) {
   padding: 0 !important;
+}
+
+/* CDS 停靠层的 bg-ground 和向上渐隐会跨出卡片宽度。 */
+html.cds-root.cds-root.p3r-ready :is([data-cds-dock-card], [data-cds-dock-item], [data-composer-block-stack], [data-composer-banner-layer]):has([data-approval-card-root])::before,
+html.cds-root.cds-root.p3r-ready :is([data-cds-dock-card], [data-cds-dock-item], [data-composer-block-stack], [data-composer-banner-layer]):has([data-approval-card-root])::after {
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* ---------- 9. 用户气泡：由原生外层绘制唯一一张卡片 ---------- */
@@ -990,6 +1026,9 @@ html.cds-root.p3r-ready .dframe-sidebar .df-footer-suffix::after {
 html.cds-root.p3r-ready .dframe-sidebar .df-footer-suffix[data-p3r-gateway-name]::after {
   content: attr(data-p3r-gateway-name);
 }
+html.cds-root.p3r-ready .dframe-sidebar .df-footer-suffix[data-p3r-footer-name]::after {
+  content: attr(data-p3r-footer-name);
+}
 
 /* 同一个斜框内的控制条沿用框底；框外状态栏保留独立底衬。 */
 html.cds-root.p3r-ready :is([data-code-composer-column], [data-cds-part="composer-card"])
@@ -1064,9 +1103,13 @@ html.cds-root.cds-root.p3r-ready [data-testid="code-working-line"]:not([data-qui
   box-shadow: 3px 3px 0 rgba(4,10,28,0.65) !important;
   color: var(--cds-text-primary) !important;
 }
-html.cds-root.cds-root.p3r-ready [data-testid="code-working-line"][data-turn-working="true"]
-  [data-cds="TurnStatus"] {
-  border-inline-start-color: #f4e818 !important;
+html.cds-root.cds-root.p3r-ready [data-testid="code-working-line"]:not([data-quiet], [aria-hidden="true"])[data-turn-working="true"] [data-cds="TurnStatus"],
+html.cds-root.cds-root.p3r-ready [data-testid="code-working-line"]:not([data-quiet], [aria-hidden="true"]) [data-cds="TurnStatus"][data-state="busy"] {
+  --cds-text-primary: #ff9d6c;
+  --cds-text-secondary: #ff9d6c;
+  --cds-text-muted: #ffb58f;
+  --cds-clay: #e87b4e;
+  border-inline-start-color: #e87b4e !important;
 }
 html.cds-root.cds-root.p3r-ready [data-testid="code-working-line"]:not([data-quiet], [aria-hidden="true"])
   [data-cds="TurnStatus"] :is([data-cds-shimmer-copy-inks], [class~="group/status-line"]) {
@@ -1077,13 +1120,13 @@ html.cds-root.cds-root.p3r-ready [data-testid="code-working-line"]:not([data-qui
   -webkit-text-fill-color: currentColor !important;
 }
 /* 工具运行标题的流光与点阵各自使用原生着色路径。 */
-html.cds-root.cds-root.p3r-ready .epitaxy-root [data-cds="TurnStatus"][data-state="busy"]
+html.cds-root.cds-root.p3r-ready :is(.epitaxy-root, [data-testid="code-working-line"]:not([data-quiet], [aria-hidden="true"])) [data-cds="TurnStatus"][data-state="busy"]
   > [class~="group/status-line"] {
-  --cds-text-primary: #eaf6ff;
-  --cds-text-secondary: #eaf6ff;
-  --cds-text-muted: #eaf6ff;
-  --cds-fizzy-lake-color-secondary: #eaf6ff;
-  --cds-clay: var(--p3r-cyan);
+  --cds-text-primary: #ff9d6c;
+  --cds-text-secondary: #ff9d6c;
+  --cds-text-muted: #ffb58f;
+  --cds-fizzy-lake-color-secondary: #ff9d6c;
+  --cds-clay: #e87b4e;
   color: var(--cds-text-primary) !important;
 }
 html.cds-root.cds-root.p3r-ready .epitaxy-root [data-cds="TurnStatus"][data-state="busy"]:not(
@@ -1092,20 +1135,20 @@ html.cds-root.cds-root.p3r-ready .epitaxy-root [data-cds="TurnStatus"][data-stat
 ) > [class~="group/status-line"] {
   background-color: rgba(5,16,54,0.94) !important;
 }
-html.cds-root.cds-root.p3r-ready .epitaxy-root [data-cds="TurnStatus"][data-state="busy"]
+html.cds-root.cds-root.p3r-ready :is(.epitaxy-root, [data-testid="code-working-line"]:not([data-quiet], [aria-hidden="true"])) [data-cds="TurnStatus"][data-state="busy"]
   > [class~="group/status-line"] [data-cds="ShimmerText"] {
-  --cds-shimmer-text-ink: #eaf6ff !important;
-  --cds-shimmer-text-peak: #fff !important;
+  --cds-shimmer-text-ink: #ff9d6c !important;
+  --cds-shimmer-text-peak: #ffe1ce !important;
   color: var(--cds-shimmer-text-ink) !important;
 }
-html.cds-root.cds-root.p3r-ready .epitaxy-root [data-cds="TurnStatus"][data-state="busy"]
+html.cds-root.cds-root.p3r-ready :is(.epitaxy-root, [data-testid="code-working-line"]:not([data-quiet], [aria-hidden="true"])) [data-cds="TurnStatus"][data-state="busy"]
   > [class~="group/status-line"] [data-cds-shimmer-copy-inks] {
   -webkit-text-fill-color: currentColor !important;
 }
-html.cds-root.cds-root.p3r-ready .epitaxy-root [data-cds="TurnStatus"][data-state="busy"]
+html.cds-root.cds-root.p3r-ready :is(.epitaxy-root, [data-testid="code-working-line"]:not([data-quiet], [aria-hidden="true"])) [data-cds="TurnStatus"][data-state="busy"]
   > [class~="group/status-line"] [data-cds="WorkingMark"] {
-  /* Recolor the WebP frames to #3cf2ff while preserving their alpha. */
-  filter: brightness(0) invert(70%) sepia(100%) saturate(350%) hue-rotate(137deg);
+  /* WebP 帧保留原生橙色。 */
+  filter: none;
 }
 /* 3) 待办清单卡片（PlanStepLine 列表容器）*/
 html.cds-root.cds-root.p3r-ready div:has(> [data-testid="PlanStepLine"]) {
@@ -1319,7 +1362,8 @@ html.cds-root.p3r-streaming #ag-p3r-pill .ag-p3r-mk-sp { animation: agP3rBarPuls
 #ag-p3r-card {
   display: none; flex-direction: column; gap: 8px;
   position: absolute; right: 0; top: calc(100% + 6px);
-  width: 288px; max-height: calc(100vh - 120px); overflow-y: auto;
+  width: min(288px, calc(100vw - 42px)); max-height: calc(100vh - 120px);
+  overflow-x: hidden !important; overflow-y: auto;
   padding: 14px 14px 10px; background: rgba(5,15,54,0.95);
   border: 1.5px solid rgba(60,242,255,0.70); border-radius: 0;
   box-shadow: 6px 6px 0 rgba(7,12,28,0.80), 0 12px 30px rgba(0,8,52,0.60);
@@ -1374,8 +1418,13 @@ html.cds-root.p3r-ready.p3r-dock-hidden:not(.p3r-peek) #ag-p3r-edge-tab { displa
   border-bottom: 1.5px solid rgba(60,242,255,0.38); padding-bottom: 6px; margin-bottom: 2px;
 }
 .ag-p3r-card-tag {
-  background: #ff175a; color: #ffffff; font-size: 9px; font-weight: 900;
-  padding: 1px 8px; clip-path: polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+  position: relative; isolation: isolate; flex: none;
+  color: #ffffff; font-size: 9px; font-weight: 900;
+  padding: 1px 10px; white-space: nowrap;
+}
+.ag-p3r-card-tag::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: #ff175a; clip-path: polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
 }
 .ag-p3r-row {
   display: flex; align-items: center; justify-content: space-between;
@@ -1401,11 +1450,18 @@ html.cds-root.p3r-ready.p3r-dock-hidden:not(.p3r-peek) #ag-p3r-edge-tab { displa
 .ag-p3r-slider-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: #dbeafe; }
 .ag-p3r-slider-head b { color: #8df5ff; font-variant-numeric: tabular-nums; }
 .ag-p3r-slider-wrap input[type=range] {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
-  border-radius: 0; background: #070c1c; border: 1px solid #3c609c; outline: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 14px;
+  margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer;
+}
+.ag-p3r-slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 0; background: #070c1c; border: 1px solid #3c609c;
+}
+.ag-p3r-slider-wrap input[type=range]:focus-visible {
+  outline: 1px solid #8df5ff; outline-offset: 2px;
 }
 .ag-p3r-slider-wrap input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none; width: 13px; height: 13px;
+  margin-top: -4.5px;
   background: #f4e818; border: 2px solid #070c1c; border-radius: 0;
   transform: rotate(45deg); cursor: pointer; transition: transform 0.12s ease, background 0.12s ease;
 }
@@ -1419,7 +1475,7 @@ html.cds-root.p3r-ready.p3r-dock-hidden:not(.p3r-peek) #ag-p3r-edge-tab { displa
 }
 .ag-p3r-gateway-name:focus-visible { outline: 1px solid #3cf2ff; outline-offset: 1px; }
 .ag-p3r-gateway-name::placeholder { color: #9fcae7; }
-.ag-p3r-btn-row { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 3px; }
+.ag-p3r-btn-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 3px 4px 0; }
 .ag-p3r-mini-btn {
   position: relative; flex: 1 1 calc(50% - 4px); padding: 6px;
   border-radius: 0; border: 1.5px solid rgba(102,198,255,0.44); border-left: 3.5px solid #3cf2ff;
@@ -1432,6 +1488,11 @@ html.cds-root.p3r-ready.p3r-dock-hidden:not(.p3r-peek) #ag-p3r-edge-tab { displa
 .ag-p3r-mini-btn:active { transform: skewX(-12deg) scale(0.95); }
 .ag-p3r-mini-btn.primary { background: #ffffff; border-color: #070c1c; border-left: 4px solid #ff175a; color: #061cc4; box-shadow: 2.5px 2.5px 0 #070c1c; }
 .ag-p3r-mini-btn.primary:hover { background: #3cf2ff; color: #070c1c; border-color: #ffffff; border-left-color: #070c1c; }
+#ag-p3r-video-status {
+  min-width: 0; border-top: 1px solid rgba(60,242,255,0.22); margin-top: 4px; padding-top: 4px;
+  color: #8df5ff; font-size: 9.5px; line-height: 1.35; letter-spacing: 0.04em;
+  white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
 
 /* ---------- 15. 点击冰晶爆裂特效层 ---------- */
 #ag-p3r-fx-layer { position: fixed; inset: 0; z-index: 2147483020; pointer-events: none; overflow: hidden; }

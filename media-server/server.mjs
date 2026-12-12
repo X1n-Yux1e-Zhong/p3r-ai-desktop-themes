@@ -28,17 +28,88 @@ function resolveAsset(filename) {
   return '';
 }
 
+// ---------- 跨重启状态落盘 ----------
+// Antigravity 每次重启都会换渲染页的随机端口，渲染页的 localStorage 是按 origin 隔离的，
+// 换端口就读不到上一个抽屉 —— 所以设置要另外落到这个固定端口上的一个文件里。
+const STATE_FILE = process.env.P3R_STATE_FILE || path.join(__dirname, 'p3r-state.json');
+const STATE_CLIENT_RE = /^[a-z0-9_-]{1,32}$/i;
+const STATE_MAX_BYTES = 16 * 1024;
+
+function readStateFile() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+  } catch (_) { /* 文件不存在或半截：当空状态，别让服务起不来 */ }
+  return {};
+}
+
+// tmp → rename：读的一方永远读不到半截文件
+function writeStateFileAtomic(obj) {
+  const tmp = `${STATE_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), 'utf8');
+  fs.renameSync(tmp, STATE_FILE);
+}
+
+function jsonReply(res, status, headers, payload, isHead) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, { ...headers, 'Content-Length': Buffer.byteLength(body) });
+  return res.end(isHead ? undefined : body);
+}
+
 const server = http.createServer((req, res) => {
   const cleanPath = String(req.url || '/').split('?')[0];
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    // Chromium 的 Private Network Access：https://127.0.0.1:<随机端口> 访问 http://127.0.0.1:47319 要它点头
+    'Access-Control-Allow-Private-Network': 'true',
+    'Access-Control-Max-Age': '600',
     'Cache-Control': 'public, max-age=86400'
   };
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204, corsHeaders);
     return res.end();
+  }
+
+  if (cleanPath === '/state') {
+    const stateHeaders = { ...corsHeaders, 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' };
+    let client = '';
+    try { client = new URL(req.url || '/', `http://${HOST}:${PORT}`).searchParams.get('client') || ''; } catch (_) {}
+    if (!STATE_CLIENT_RE.test(client)) {
+      return jsonReply(res, 400, stateHeaders, { ok: false, error: 'invalid client' }, req.method === 'HEAD');
+    }
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const data = readStateFile()[client] ?? null;
+      return jsonReply(res, 200, stateHeaders, { ok: true, data }, req.method === 'HEAD');
+    }
+    if (req.method === 'POST') {
+      const chunks = [];
+      let size = 0;
+      let tooBig = false;
+      req.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > STATE_MAX_BYTES) { tooBig = true; return; }
+        chunks.push(chunk);
+      });
+      req.on('end', () => {
+        if (tooBig) return jsonReply(res, 413, stateHeaders, { ok: false, error: 'payload too large' }, false);
+        let parsed;
+        try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+        catch (_) { return jsonReply(res, 400, stateHeaders, { ok: false, error: 'invalid json' }, false); }
+        try {
+          const all = readStateFile();
+          all[client] = parsed;
+          writeStateFileAtomic(all);
+          return jsonReply(res, 200, stateHeaders, { ok: true, data: parsed }, false);
+        } catch (_) {
+          return jsonReply(res, 500, stateHeaders, { ok: false, error: 'write failed' }, false);
+        }
+      });
+      return;
+    }
+    return jsonReply(res, 405, stateHeaders, { ok: false, error: 'method not allowed' }, false);
   }
 
   if (cleanPath === '/health') {

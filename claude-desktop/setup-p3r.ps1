@@ -1,15 +1,14 @@
-# setup-p3r.ps1 - First-run one-shot setup: backup -> build -> patch -> install.
+﻿# setup-p3r.ps1 - First-run one-shot setup: backup -> build -> patch -> install.
 # Run as Administrator. Close Claude Desktop completely before running.
 # Usage: powershell -ExecutionPolicy Bypass -File setup-p3r.ps1 [-AppDir <path>] [-DryRun]
 #
 # What it does:
 #   1. Auto-detects (or uses -AppDir) the Claude Desktop install directory.
 #   2. Creates backup-official/ from the live install if it does not already exist.
-#   3. Creates backup-current/ (same files, used as the patch base) if not already valid.
-#   4. Runs: node build.mjs -> node patch.mjs dist/p3r.css dist/p3r.js -> install-p3r.ps1
+#   3. Uses backup-current/ or creates it once on first install.
+#   4. Runs: node build.mjs -> node patch.mjs -> install-p3r.ps1
 #
-# Re-patching after a Claude update: just run setup-p3r.ps1 again.
-# -DryRun: does everything except the final file writes (passed through to install-p3r.ps1).
+# -DryRun rebuilds local outputs but never creates backups or installs files.
 param([string]$AppDir, [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'p3r-common.ps1')
@@ -44,6 +43,9 @@ try {
     } catch { }
   }
   if ($needOff) {
+    if ($DryRun -or (Test-Path -LiteralPath $BakOff)) {
+      throw 'Missing or invalid backup-official. No backup-official files were written.'
+    }
     Log 'Creating backup-official ...'
     New-Item -ItemType Directory -Force -Path $BakOff | Out-Null
     foreach ($t in $offTargets) {
@@ -57,7 +59,7 @@ try {
     Log 'backup-official created'
   }
 
-  # --- Step 2: backup-current (patch base; auto-refresh when Claude was updated) ---
+  # --- Step 2: backup-current (protected patch base) ---
   $known = Read-Known
   $outSums = @{}
   if (Test-Path -LiteralPath (Join-Path $Out 'SHA256.txt')) {
@@ -78,7 +80,7 @@ try {
           if ((Get-State $AppDir $t $s $outSums $known) -eq 'unknown') { $liveUnknown = $true; break }
         }
         if ($liveUnknown) {
-          Log 'Detected updated Claude Desktop files; refreshing backup-current from live install ...'
+          Log 'Installed Claude files are unfamiliar to this backup and recorded builds.'
         } else {
           Log 'backup-current already valid for current Claude Desktop version'
           $needBak = $false
@@ -87,6 +89,9 @@ try {
     } catch { }
   }
   if ($needBak) {
+    if ($DryRun -or (Test-Path -LiteralPath $Bak)) {
+      throw 'Missing, invalid or incompatible backup-current. No backup-current files were written.'
+    }
     Log 'Creating backup-current ...'
     New-Item -ItemType Directory -Force -Path $Bak | Out-Null
     foreach ($t in $Targets) {
@@ -113,10 +118,9 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "node build.mjs failed (exit $LASTEXITCODE)" }
 
     # --- Step 4: node patch.mjs ---
-    $cssPath = Join-Path $PSScriptRoot 'dist\p3r.css'
     $jsPath  = Join-Path $PSScriptRoot 'dist\p3r.js'
-    Log 'Running: node patch.mjs dist/p3r.css dist/p3r.js'
-    $patchOut = & node (Join-Path $PSScriptRoot 'patch.mjs') $cssPath $jsPath 2>&1
+    Log 'Running: node patch.mjs'
+    $patchOut = & node (Join-Path $PSScriptRoot 'patch.mjs') 2>&1
     $patchOut | ForEach-Object { Log "  [patch] $_" }
     if ($LASTEXITCODE -ne 0) { throw "node patch.mjs failed (exit $LASTEXITCODE)" }
   } finally {
@@ -129,6 +133,9 @@ try {
   Log ('Running: install-p3r.ps1' + $(if ($DryRun) { ' -DryRun' } else { '' }))
   & powershell @installArgs
   if ($LASTEXITCODE -ne 0) { throw "install-p3r.ps1 failed (exit $LASTEXITCODE)" }
+
+  # --- Step 6: hot-load assets + mode.json under %LOCALAPPDATA%\P3R\claude-desktop ---
+  if ($DryRun) { Install-WebAssets -DryRun } else { Install-WebAssets }
 
   Log 'setup complete.'
 } catch {

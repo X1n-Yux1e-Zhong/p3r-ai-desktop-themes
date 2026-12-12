@@ -4,11 +4,15 @@ Thumbs.db
 desktop.ini
 *.tmp
 *.bak
+*.bak-*
 *.swp
 
 # Node & caches
 node_modules/
 .cache/
+
+# 运行时状态（media-server 的 /state 落盘，跟着本机走，不进仓库）
+p3r-state.json
 
 # Large scratch videos outside bundled media-server/videos/
 *.mp4

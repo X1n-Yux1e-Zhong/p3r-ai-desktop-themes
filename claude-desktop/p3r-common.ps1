@@ -1,4 +1,4 @@
-# p3r-common.ps1 - shared helpers, dot-sourced by all P3R scripts.
+﻿# p3r-common.ps1 - shared helpers, dot-sourced by all P3R scripts.
 # Messages are English on purpose: Windows PowerShell 5.1 misreads UTF-8 files without a BOM.
 $ErrorActionPreference = 'Stop'
 $Root    = $PSScriptRoot
@@ -13,6 +13,69 @@ $Targets = @(
   @{ Name = 'ion-dist.asar'; Rel = 'resources\ion-dist.asar' },
   @{ Name = 'claude.exe';    Rel = 'claude.exe' }
 )
+
+# %LOCALAPPDATA%\P3R\claude-desktop - hot-loaded web assets + mode switch.
+$P3RHome = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'P3R\claude-desktop'
+$P3RWeb  = Join-Path $P3RHome 'web'
+$P3RMode = Join-Path $P3RHome 'mode.json'
+
+function Write-Utf8NoBom([string]$Path, [string]$Text) {
+  $enc = New-Object System.Text.UTF8Encoding($false)
+  [System.IO.File]::WriteAllText($Path, $Text, $enc)
+}
+
+# Deploy mode.json (never overwrite an existing user config) and web assets.
+function Install-WebAssets([switch]$DryRun) {
+  $assets = 'p3r.css', 'p3r.js', 'p3r-web.css', 'p3r-web.js'
+  foreach ($asset in $assets) {
+    $source = Join-Path $Root "dist\$asset"
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+      throw "Theme asset missing: $source (run node build.mjs first)"
+    }
+  }
+  if ($DryRun) {
+    Log ("DryRun: would deploy {0} to {1}" -f ($assets -join ', '), $P3RWeb)
+    return
+  }
+  New-Item -ItemType Directory -Force -Path $P3RWeb | Out-Null
+  foreach ($asset in $assets) {
+    Copy-Item -LiteralPath (Join-Path $Root "dist\$asset") -Destination (Join-Path $P3RWeb $asset) -Force
+  }
+  if (-not (Test-Path -LiteralPath $P3RMode)) {
+    Write-Utf8NoBom $P3RMode ('{"enabled": true}' + "`r`n")
+    Log 'mode.json created (enabled=true)'
+  } else {
+    Log 'mode.json already exists, left untouched'
+  }
+  Log ("web assets deployed to {0}" -f $P3RWeb)
+}
+
+# Set mode.json enabled flag, preserving any other user keys.
+function Set-P3RMode([bool]$Enabled) {
+  New-Item -ItemType Directory -Force -Path $P3RHome | Out-Null
+  $obj = @{}
+  if (Test-Path -LiteralPath $P3RMode) {
+    try {
+      $raw = Get-Content -LiteralPath $P3RMode -Raw -Encoding UTF8
+      $parsed = $raw | ConvertFrom-Json
+      if ($parsed) { foreach ($p in $parsed.PSObject.Properties) { $obj[$p.Name] = $p.Value } }
+    } catch { }
+  }
+  $obj['enabled'] = $Enabled
+  Write-Utf8NoBom $P3RMode (($obj | ConvertTo-Json -Compress) + "`r`n")
+}
+
+# shell:AppsFolder\<PackageFamilyName>!<AppId> resolved from the installed package.
+function Get-ClaudeLaunchTarget {
+  $pkg = Get-AppxPackage -Name '*Claude*' -ErrorAction SilentlyContinue |
+         Sort-Object Version -Descending |
+         Select-Object -First 1
+  if (-not $pkg) { throw 'Claude Desktop is not installed (no AppxPackage named *Claude* found).' }
+  $manifest = Get-AppxPackageManifest -Package $pkg
+  $app = $manifest.Package.Applications.Application | Select-Object -First 1
+  if (-not $app -or -not $app.Id) { throw 'Claude Appx manifest has no Application Id.' }
+  return ('shell:AppsFolder\{0}!{1}' -f $pkg.PackageFamilyName, $app.Id)
+}
 
 # Auto-detect the Claude Desktop install directory via AppxPackage.
 # Returns the app sub-folder (the one that contains claude.exe).
@@ -85,8 +148,8 @@ function Get-State([string]$appDir, $t, $sumBak, $sumOut, $known) {
   $p = Join-Path $appDir $t.Rel
   if (-not (Test-Path -LiteralPath $p)) { return 'missing' }
   $h = Get-Sha $p
-  if ($h -eq $sumBak[$t.Name]) { return 'original' }
   if ($sumOut.ContainsKey($t.Name) -and $h -eq $sumOut[$t.Name]) { return 'patched' }
+  if ($h -eq $sumBak[$t.Name]) { return 'original' }
   if ($known -and $known.ContainsKey("$($t.Name)|$h")) { return 'old-p3r' }
   return 'unknown'
 }

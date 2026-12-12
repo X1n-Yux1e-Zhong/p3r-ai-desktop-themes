@@ -5,7 +5,6 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$bareShellKey = 'HKCU:\Software\Classes\codex\shell'
 $progIdKey = 'HKCU:\Software\Classes\CodexP3R.UriHandler'
 $progIdCmdKey = Join-Path $progIdKey 'shell\open\command'
 $capKey = 'HKCU:\Software\CodexP3R\Capabilities'
@@ -26,7 +25,7 @@ public class CodexAssocCheck {
   public static string Query(string assoc, uint str) {
     uint len = 1024;
     var sb = new StringBuilder((int)len);
-    int hr = AssocQueryString(0, str, assoc, "open", sb, ref len);
+    int hr = AssocQueryString(0x1000, str, assoc, "open", sb, ref len);
     return hr == 0 ? sb.ToString() : ("HR=0x" + hr.ToString("X8"));
   }
   public static void NotifyChanged() {
@@ -38,9 +37,6 @@ public class CodexAssocCheck {
 if ($Action -eq 'Install') {
     if (-not (Test-Path -LiteralPath $vbsPath -PathType Leaf)) {
         throw "Missing URI forwarder script: $vbsPath"
-    }
-    if (Test-Path $bareShellKey) {
-        Remove-Item -Path $bareShellKey -Recurse -Force
     }
     New-Item -Path $progIdCmdKey -Force | Out-Null
     Set-ItemProperty -Path $progIdKey -Name '(default)' -Value 'Codex P3R'
@@ -59,7 +55,6 @@ if ($Action -eq 'Install') {
     [CodexAssocCheck]::NotifyChanged()
     Write-Output "Registered Codex P3R protocol handler (CodexP3R.UriHandler)."
 } elseif ($Action -eq 'Uninstall') {
-    if (Test-Path $bareShellKey) { Remove-Item -Path $bareShellKey -Recurse -Force }
     if (Test-Path $progIdKey) { Remove-Item -Path $progIdKey -Recurse -Force }
     if (Test-Path 'HKCU:\Software\CodexP3R') { Remove-Item -Path 'HKCU:\Software\CodexP3R' -Recurse -Force }
     if (Test-Path $regAppsKey) { Remove-ItemProperty -Path $regAppsKey -Name 'CodexP3R' -ErrorAction SilentlyContinue }

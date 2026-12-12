@@ -29,7 +29,7 @@
   /* Claude DOM 就绪判断：有 .dframe-content 或已有输入框 */
   const READY_SELECTOR =
     '.dframe-content,.cds-root .epitaxy-root,[data-testid="transcript-list"],' +
-    '[data-testid="code-prompt-input"],[contenteditable="true"]';
+    '[data-code-composer-column],[data-testid="code-prompt-input"],[contenteditable="true"]';
 
   const DEFAULT_CFG = {
     videoEnabled: true, chatScrim: true, sidebarGlass: true,
@@ -116,7 +116,7 @@
   function createVideo(url, zIdx, loop) {
     const v = document.createElement('video');
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
-    v.loop = !!loop; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+    v.loop = !!loop; v.preload = 'auto';
     v.style.cssText = [
       'position:absolute','inset:0','width:100%','height:100%',
       'object-fit:cover','object-position:10% center',
@@ -126,28 +126,22 @@
     return v;
   }
 
-  /* 先尝试直连，失败降级到 blob: */
-  function tryBlobSrc(videoEl, url) {
-    fetch(url, { cache: 'no-store' }).then((res) => {
-      if (!res.ok) throw new Error('fetch ' + res.status);
-      return res.blob();
-    }).then((blob) => {
-      const burl = URL.createObjectURL(blob);
-      videoEl.src = burl;
-    }).catch(() => {
-      /* 保持原 http src，如果 CSP 修了就能直播 */
-    });
-  }
-
   const loopVideo  = createVideo(BASE_URL + '/p3_loop.webm', 1, true);
   const introVideo = createVideo(BASE_URL + '/p3_intro.webm', 2, false);
   introVideo.style.setProperty('transition', 'opacity 0.22s ease-out', 'important');
 
-  /* 如果视频加载 2s 内没有 canplay，说明 CSP 拦截了，改用 blob */
-  let blobFallbackTimer = setTimeout(() => {
-    if (loopVideo.readyState < 2) tryBlobSrc(loopVideo, BASE_URL + '/p3_loop.webm');
-    if (introVideo.readyState < 2) tryBlobSrc(introVideo, BASE_URL + '/p3_intro.webm');
-  }, 2000);
+  let mediaWaitTimer = setTimeout(onMediaTimeout, 8000);
+  function onMediaTimeout() {
+    mediaWaitTimer = 0;
+    if (destroyed || revealed) return;
+    if (introVideo.readyState < 2 && loopVideo.readyState >= 2) handoffToLoop();
+    else if (introVideo.readyState < 2) {
+      state.mode = 'video-unavailable';
+      if (!state.error) state.error = 'media load timed out';
+    }
+    syncVisibility();
+    updateVideoStatus();
+  }
 
   const scrim = document.createElement('div');
   scrim.id = 'ag-p3r-wp-scrim';
@@ -238,7 +232,7 @@
         '<button type="button" class="ag-p3r-mini-btn" id="ag-p3r-btn-reset-pos"><span>重置位置</span></button>' +
         '<button type="button" class="ag-p3r-mini-btn" id="ag-p3r-btn-close"><span>收起</span></button>' +
       '</div>' +
-      '<div id="ag-p3r-video-status" style="font-size:9.5px;color:#8df5ff;letter-spacing:0.04em;padding-top:4px;border-top:1px solid rgba(60,242,255,0.22);margin-top:4px;word-break:break-all;"></div>' +
+      '<div id="ag-p3r-video-status"></div>' +
     '</div>' +
     '<button type="button" id="ag-p3r-pill" draggable="false"' +
       ' aria-expanded="false" aria-controls="ag-p3r-card"' +
@@ -472,7 +466,6 @@
     const rs = ['HAVE_NOTHING','HAVE_METADATA','HAVE_CURRENT_DATA','HAVE_FUTURE_DATA','HAVE_ENOUGH_DATA'];
     const iRS = introVideo.readyState, lRS = loopVideo.readyState;
     const iSrc = introVideo.currentSrc || introVideo.src || '-';
-    const lSrc = loopVideo.currentSrc || loopVideo.src || '-';
     const srcLabel = iSrc.startsWith('blob:') ? 'blob' : iSrc.startsWith('http') ? 'http' : '?';
     const lines = [
       'mode: ' + state.mode + (handedOff ? ' (handed)' : ''),
@@ -481,7 +474,7 @@
       'src: ' + srcLabel,
       state.error ? 'err: ' + state.error : null,
     ].filter(Boolean);
-    el.textContent = lines.join(' | ');
+    el.textContent = lines.join('\n');
   }
 
   function syncStreamingState() {
@@ -726,7 +719,7 @@
       return;
     }
     const active = handedOff ? loopVideo : introVideo;
-    if (active.paused && !active.ended) {
+    if (active.readyState >= 2 && active.paused && !active.ended) {
       try {
         const p = active.play();
         if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -757,6 +750,11 @@
     if (!cfg.videoEnabled) { cfg.videoEnabled = true; saveCfg(); syncConfigToDom(); }
     if (handoffPauseTimer) { clearTimeout(handoffPauseTimer); handoffPauseTimer = 0; }
     handedOff = false; state.mode = 'video-intro';
+    state.error = '';
+    if (introVideo.readyState < 2) introVideo.load();
+    if (loopVideo.readyState < 2) loopVideo.load();
+    if (mediaWaitTimer) clearTimeout(mediaWaitTimer);
+    mediaWaitTimer = setTimeout(onMediaTimeout, 8000);
     try { loopVideo.pause(); } catch (_) {}
     introVideo.style.setProperty('opacity', '1', 'important');
     try {
@@ -773,7 +771,6 @@
       revealRaf = 0;
       if (destroyed || revealed || !isAppReady()) return;
       revealed = true; state.revealed = true;
-      document.documentElement.classList.add('p3r-ready');
       updateDims(); syncConfigToDom();
       if (cfg.videoEnabled) {
         container.style.setProperty('visibility', 'visible', 'important');
@@ -800,8 +797,8 @@
     if (destroyed) return;
     const ready = isAppReady();
     state.ready = ready;
+    document.documentElement.classList.toggle('p3r-ready', ready);
     if (!ready) {
-      document.documentElement.classList.remove('p3r-ready');
       if (revealRaf) { cancelAnimationFrame(revealRaf); revealRaf = 0; }
       if (revealed) {
         revealed = false; state.revealed = false;
@@ -813,7 +810,7 @@
       return;
     }
     updateDims();
-    if (!revealed && (state.loaded || introVideo.readyState >= 2 || handedOff))
+    if (!revealed && cfg.videoEnabled && (handedOff ? loopVideo.readyState >= 2 : introVideo.readyState >= 2))
       startIntroAndReveal();
     syncStreamingState();
   }
@@ -915,12 +912,12 @@
   btnClose.addEventListener('click',     () => { setDockExpanded(false); playP3rTone('close'); });
 
   /* ── 10. 视频事件 ── */
-  function onIntroLoaded()     { state.introDur = Number((introVideo.duration || 0).toFixed(2)); state.loaded = true; clearTimeout(blobFallbackTimer); syncVisibility(); }
-  function onLoopLoaded()      { state.loopDur  = Number((loopVideo.duration  || 0).toFixed(2)); clearTimeout(blobFallbackTimer); if (handedOff && !state.loaded) { state.loaded = true; syncVisibility(); } }
+  function onIntroLoaded()     { state.introDur = Number((introVideo.duration || 0).toFixed(2)); state.loaded = true; syncVisibility(); updateVideoStatus(); }
+  function onLoopLoaded()      { state.loopDur  = Number((loopVideo.duration  || 0).toFixed(2)); state.loaded = true; syncVisibility(); updateVideoStatus(); }
   function onIntroTimeUpdate() { if (!handedOff && introVideo.duration > 0.5 && introVideo.currentTime >= introVideo.duration - 0.12) handoffToLoop(); }
   function onIntroEnded()      { handoffToLoop(); }
-  function onIntroError()      { state.error = introVideo.error ? ('intro:' + introVideo.error.code) : 'intro error'; handoffToLoop(); }
-  function onLoopError()       { state.error = loopVideo.error  ? ('loop:'  + loopVideo.error.code)  : 'loop error'; }
+  function onIntroError()      { state.error = introVideo.error ? ('intro:' + introVideo.error.code) : 'intro error'; handoffToLoop(); syncVisibility(); updateVideoStatus(); }
+  function onLoopError()       { state.error = loopVideo.error  ? ('loop:'  + loopVideo.error.code)  : 'loop error'; updateVideoStatus(); }
   function onVisibilityChange() {
     if (destroyed || !revealed) return;
     /* 窗口重新可见：强制恢复 visibility/opacity 并继续播放 */
@@ -975,6 +972,7 @@
         ensureMounted();
       } else {
         updateDims(); syncVisibility(); syncVideoPlayback();
+        if (dockOpen) updateVideoStatus();
       }
     }
   }, 1000);
@@ -991,7 +989,7 @@
     if (handoffPauseTimer) clearTimeout(handoffPauseTimer);
     if (healInterval)     clearInterval(healInterval);
     if (moonInterval)     clearInterval(moonInterval);
-    if (blobFallbackTimer) clearTimeout(blobFallbackTimer);
+    if (mediaWaitTimer)   clearTimeout(mediaWaitTimer);
     if (readyObserver)    { try { readyObserver.disconnect(); } catch (_) {} readyObserver = null; }
     if (themeObserver)    { try { themeObserver.disconnect(); } catch (_) {} themeObserver = null; }
     document.removeEventListener('visibilitychange', onVisibilityChange);

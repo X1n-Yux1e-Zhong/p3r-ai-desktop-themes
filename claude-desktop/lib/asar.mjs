@@ -31,8 +31,11 @@ export function readAsar(buf) {
   return { buf, header, dataBase, headerHash: sha(headerStr), node, read };
 }
 
-// edits: { '路径': Buffer }。原数据区原样保留，新内容追加到末尾，旧文件偏移不变。
+// edits: { '路径': Buffer | null }。null 删除目录项，原数据区和其他文件偏移保留。
 export function rebuildAsar(asar, edits) {
+  if (Object.keys(edits).length === 0) {
+    return { buf: asar.buf, oldHash: asar.headerHash, newHash: asar.headerHash };
+  }
   const header = structuredClone(asar.header);
   let dataLen = asar.buf.length - asar.dataBase;
   const appended = [];
@@ -43,6 +46,7 @@ export function rebuildAsar(asar, edits) {
     for (const part of parts) { dir = dir.files?.[part]; if (!dir?.files) throw new Error('asar 里没有目录: ' + p); }
     const old = dir.files[name];
     if (old && (old.files || old.unpacked)) throw new Error('不能替换目录或 unpacked 文件: ' + p);
+    if (content === null) { delete dir.files[name]; continue; }
     dir.files[name] = { ...(old || {}), size: content.length, offset: String(dataLen), integrity: integrity(content) };
     appended.push(content);
     dataLen += content.length;

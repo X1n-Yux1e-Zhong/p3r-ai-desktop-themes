@@ -1,4 +1,4 @@
-# restore-p3r.ps1 - put the pre-P3R files back.
+﻿# restore-p3r.ps1 - put the pre-P3R files back.
 # Default: restore from backup-current (before P3R) - app.asar, ion-dist.asar and claude.exe.
 # -Official: restore the pristine signed files from backup-official - app.asar, ion-dist.asar,
 #   claude.exe and cowork-svc.exe.

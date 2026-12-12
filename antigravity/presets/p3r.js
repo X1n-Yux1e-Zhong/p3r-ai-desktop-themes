@@ -78,18 +78,120 @@
     }
   } catch (_) {}
 
+  // ---------- 落盘持久化（跨重启，靠固定端口 47319 的 media server） ----------
+  // Antigravity 每次重启都会换渲染页的随机端口，localStorage 是按 origin 隔离的 —— 换端口就读不到旧抽屉。
+  // 所以同一份「要记住的东西」再写一份到本机 media server（p3r-state.json）：
+  // 启动先同步读 localStorage（零闪烁），异步把服务端那份并进来；用户已经动过手就绝不覆盖他。
+  const STATE_URL = BASE_URL + '/state?client=antigravity';
+  const BOOL_KEYS = Object.keys(DEFAULT_CFG).filter((k) => typeof DEFAULT_CFG[k] === 'boolean' && k !== 'peek');
+  let stateDirty = false;        // 用户这次已经动过手 → 不许拿服务端旧值盖回去
+  let stateApplyStarted = false;
+  let statePushTimer = 0;
+
+  function persistableCfg() {
+    const out = { ...cfg };
+    delete out.peek;
+    return out;
+  }
+
+  function applyServerCfg(parsed) {
+    if (!parsed || typeof parsed !== 'object') return false;
+    let touched = false;
+    BOOL_KEYS.forEach((k) => {
+      if (typeof parsed[k] === 'boolean' && cfg[k] !== parsed[k]) { cfg[k] = parsed[k]; touched = true; }
+    });
+    if (typeof parsed.panelAlpha === 'number' && Number.isFinite(parsed.panelAlpha)) {
+      const v = Math.max(0, Math.min(MAX_ALPHA, parsed.panelAlpha));
+      if (cfg.panelAlpha !== v) { cfg.panelAlpha = v; touched = true; }
+    }
+    if (typeof parsed.blurPx === 'number' && Number.isFinite(parsed.blurPx)) {
+      const v = Math.max(0, Math.min(MAX_BLUR, Math.round(parsed.blurPx)));
+      if (cfg.blurPx !== v) { cfg.blurPx = v; touched = true; }
+    }
+    return touched;
+  }
+
+  function applyServerPos(p) {
+    if (!p || typeof p !== 'object') return false;
+    let touched = false;
+    ['dock', 'moon'].forEach((slot) => {
+      const v = p[slot];
+      if (!v || typeof v.left !== 'number' || typeof v.top !== 'number') return;
+      const next = { left: Math.round(v.left), top: Math.round(v.top) };
+      const cur = customPos[slot];
+      if (!cur || cur.left !== next.left || cur.top !== next.top) { customPos[slot] = next; touched = true; }
+    });
+    return touched;
+  }
+
+  function refreshUiFromCfg() {
+    try {
+      if (typeof syncConfigToDom === 'function') syncConfigToDom();
+      if (typeof positionDockWidget === 'function') positionDockWidget();
+      if (typeof positionMoonWidget === 'function') positionMoonWidget();
+      if (typeof updateEdgeTab === 'function') updateEdgeTab();
+    } catch (_) {}
+  }
+
+  function pushStateNow() {
+    try {
+      if (typeof fetch !== 'function') return;
+      fetch(STATE_URL, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cfg: persistableCfg(), pos: customPos })
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function scheduleStatePush() {
+    if (statePushTimer) clearTimeout(statePushTimer);
+    statePushTimer = setTimeout(() => { statePushTimer = 0; pushStateNow(); }, 150);
+  }
+
+  // 竞态规则：只要用户在异步结果回来之前动过手（stateDirty），就以用户为准，
+  // 把用户这份推上去 —— 绝不让一个迟到的旧响应把刚点过的设置吞掉。
+  function syncStateFromServer() {
+    if (typeof fetch !== 'function') return;
+    let req;
+    try { req = fetch(STATE_URL, { cache: 'no-store' }); } catch (_) { return; }
+    req
+      .then((r) => (r && r.ok ? r.json() : null))
+      .then((payload) => {
+        if (stateApplyStarted) return;
+        stateApplyStarted = true;
+        const data = payload && payload.ok ? payload.data : null;
+        if (!data || typeof data !== 'object') return;
+        if (stateDirty) { scheduleStatePush(); return; }
+        const cfgTouched = applyServerCfg(data.cfg);
+        const posTouched = applyServerPos(data.pos);
+        if (!cfgTouched && !posTouched) return;
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(persistableCfg())); } catch (_) {}
+        try { localStorage.setItem(POS_KEY, JSON.stringify(customPos)); } catch (_) {}
+        refreshUiFromCfg();
+      })
+      .catch(() => {});
+  }
+
   function saveCfg() {
     try {
       const { peek, ...persist } = cfg;
       localStorage.setItem(CFG_KEY, JSON.stringify(persist));
     } catch (_) {}
+    stateDirty = true;
+    scheduleStatePush();
   }
 
   function saveCustomPos() {
     try {
       localStorage.setItem(POS_KEY, JSON.stringify(customPos));
     } catch (_) {}
+    stateDirty = true;
+    scheduleStatePush();
   }
+
+  syncStateFromServer();
 
   let destroyed = false;
   let revealed = false;

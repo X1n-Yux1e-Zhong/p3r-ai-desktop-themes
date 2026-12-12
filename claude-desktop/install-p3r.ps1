@@ -1,4 +1,4 @@
-# install-p3r.ps1 - put the patched app.asar, ion-dist.asar and claude.exe into the Claude install folder.
+﻿# install-p3r.ps1 - put the patched app.asar, ion-dist.asar and claude.exe into the Claude install folder.
 # Usage: powershell -ExecutionPolicy Bypass -File install-p3r.ps1 [-DryRun] [-AppDir <path>]
 # Close Claude completely first. -DryRun checks everything and writes nothing.
 param([switch]$DryRun, [string]$AppDir)

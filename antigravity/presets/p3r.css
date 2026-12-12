@@ -1547,3 +1547,104 @@ html.p3r-peek #ag-p3r-edge-tab {
   opacity: 1;
   color: #ffffff;
 }
+
+/* ==========================================================================
+   12-09 右侧文件预览分栏：顶部 Tab 条 / 文件工具行「实底」修复
+   作用域仅限 [data-testid="aux-pane-split"] [data-side-panel-strip]
+   与 [data-side-panel-focus-scope] .group/file-row；
+   不触碰左侧栏、主聊天顶栏、设置页导航高亮与图片灯箱。
+   ========================================================================== */
+
+/* 1) Tab 条实底：封住从 y=30px 起铺开的 P3R 壁纸亮带，与左侧 #031130 顶栏同层 */
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] {
+  background-color: #DCEBFA !important;
+  background-image: none !important;
+  border-bottom-color: rgba(18, 105, 204, 0.22) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode="dark"] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] {
+  background-color: #031130 !important;
+  background-image: none !important;
+  border-bottom-color: rgba(81, 238, 252, 0.22) !important;
+  box-shadow: inset 0 -1px 0 rgba(60, 242, 255, 0.10) !important;
+}
+
+/* 2) Tab 本体：激活态只留克制青底 + 2px 底边；清掉全局选中态误加的底色/左条 */
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab {
+  border-radius: 6px !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: #24456B !important;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode="dark"] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab {
+  color: rgba(214, 236, 255, 0.78) !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab:hover {
+  background-color: rgba(18, 105, 204, 0.08) !important;
+  color: #061A3A !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode="dark"] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab:hover {
+  background-color: rgba(60, 242, 255, 0.08) !important;
+  color: #EAF6FF !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab.bg-secondary,
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab:has(> button[aria-selected="true"]),
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab[data-active="true"] {
+  background-color: rgba(18, 105, 204, 0.12) !important;
+  color: #061A3A !important;
+  box-shadow: inset 0 -2px 0 #1269CC !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode="dark"] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab.bg-secondary,
+html[data-ag-os][data-ag-preset][data-ag-theme-mode="dark"] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab:has(> button[aria-selected="true"]),
+html[data-ag-os][data-ag-preset][data-ag-theme-mode="dark"] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab[data-active="true"] {
+  background-color: rgba(60, 242, 255, 0.12) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 -2px 0 #3CF2FF !important;
+}
+
+/* 全局 [aria-selected]/[data-state=active] 若命中 Tab 内部按钮，回退成透明，避免二次青底 */
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab > button,
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-testid="aux-pane-split"] [data-side-panel-strip] .agy-aux-tab :is([aria-selected="true"], [data-state="active"], [data-active="true"]) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+/* 3) 文件工具行实底：与预览内容 #040D22 同一层，封住上方亮带；左缘加一道同色渐隐，面包屑滚动时不出现硬切边 */
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-side-panel-focus-scope] .group\/file-row {
+  position: relative !important;
+  background-color: #EBF5FF !important;
+  background-image: none !important;
+  border-bottom-color: rgba(18, 105, 204, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode="dark"] body[class] [data-side-panel-focus-scope] .group\/file-row {
+  background-color: #040D22 !important;
+  background-image: none !important;
+  border-bottom-color: rgba(81, 238, 252, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(60, 242, 255, 0.06), 0 1px 0 rgba(0, 5, 18, 0.55) !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode] body[class] [data-side-panel-focus-scope] .group\/file-row::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 10px !important;
+  background: linear-gradient(90deg, #EBF5FF 0%, rgba(235, 245, 255, 0) 100%) !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+
+html[data-ag-os][data-ag-preset][data-ag-theme-mode="dark"] body[class] [data-side-panel-focus-scope] .group\/file-row::before {
+  background: linear-gradient(90deg, #040D22 0%, rgba(4, 13, 34, 0) 100%) !important;
+}

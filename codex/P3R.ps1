@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet('Start', 'Reload', 'Status', 'Restore')]
     [string]$Action = 'Start',
@@ -63,6 +63,23 @@ try {
     try { $ownsMutex = $mutex.WaitOne(45000) }
     catch [Threading.AbandonedMutexException] { $ownsMutex = $true }
     if (-not $ownsMutex) { throw 'Another P3R command is still working.' }
+    if ($Action -eq 'Start') {
+        # Switch Codex to the dark appearance before launch. Never blocks startup.
+        try {
+            . (Join-Path $PSScriptRoot 'Set-CodexDarkAppearance.ps1')
+            [void](Set-CodexDarkAppearance -Theme 'dark')
+        } catch {
+            Write-Warning ('Codex appearance was not applied (starting anyway): ' + $_.Exception.Message)
+        }
+    } elseif ($Action -eq 'Restore') {
+        # Switch Codex back to the light appearance on restore. Never blocks restore.
+        try {
+            . (Join-Path $PSScriptRoot 'Set-CodexDarkAppearance.ps1')
+            [void](Set-CodexDarkAppearance -Theme 'light')
+        } catch {
+            Write-Warning ('Codex light appearance was not applied (restoring anyway): ' + $_.Exception.Message)
+        }
+    }
     & $node @arguments
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } finally {
